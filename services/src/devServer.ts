@@ -11,7 +11,7 @@ import { GetCommand, type UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { createAdminHandler } from './handlers/admin.js';
 import { createAuthHandler } from './handlers/auth.js';
 import { createBookingHandler } from './handlers/booking.js';
-import { createDispatchHttpHandler, executeDispatchRound } from './handlers/dispatch.js';
+import { createDispatchHttpHandler } from './handlers/dispatch.js';
 import { createPrivacyAndKycHandler } from './handlers/privacy.js';
 import { createVisitHandler } from './handlers/visit.js';
 import { createVolunteerHandler } from './handlers/volunteer.js';
@@ -22,6 +22,7 @@ import { RazorpayTestPaymentProvider } from './lib/paymentProvider.js';
 import { DynamoRateLimiter, type RateLimitDocClient } from './lib/rateLimiter.js';
 import { InMemoryRealtimePublisher } from './lib/realtimePublisher.js';
 import { InMemorySaathiRepository } from './lib/saathiRepository.js';
+import { SequentialDispatchOrchestrator } from './lib/sequentialDispatch.js';
 import { InMemoryVisitStore } from './lib/visitStore.js';
 
 class LocalRateDb implements RateLimitDocClient {
@@ -56,10 +57,22 @@ class LocalRateDb implements RateLimitDocClient {
   }
 }
 
+function cleanEnv(val?: string): string {
+  return (val ?? '').trim().replace(/^["']|["']$/g, '');
+}
+
 const port = Number(process.env.AUTH_DEV_PORT ?? 3001);
-const secret = process.env.OTP_HMAC_DEV_SECRET ?? 'local-dev-secret-minimum-32-characters!!';
-const cognitoDomain = process.env.COGNITO_DOMAIN ?? '';
-const cognitoClientId = process.env.COGNITO_CLIENT_ID ?? '';
+const secret = cleanEnv(process.env.OTP_HMAC_DEV_SECRET) || 'local-dev-secret-minimum-32-characters!!';
+const cognitoDomain = cleanEnv(process.env.COGNITO_DOMAIN);
+const cognitoClientId = cleanEnv(process.env.COGNITO_CLIENT_ID);
+const googleClientId = cleanEnv(process.env.GOOGLE_CLIENT_ID);
+const googleClientSecret = cleanEnv(process.env.GOOGLE_CLIENT_SECRET);
+const useDirectGoogle =
+  (!cognitoDomain ||
+    cognitoDomain.includes('REPLACE') ||
+    !cognitoClientId ||
+    cognitoClientId.includes('REPLACE')) &&
+  Boolean(googleClientId && !googleClientId.includes('REPLACE'));
 
 const rateLimiter = new DynamoRateLimiter(new LocalRateDb(), 'local-rate-limits');
 const repo = new InMemorySaathiRepository();
@@ -68,6 +81,31 @@ const visitStore = new InMemoryVisitStore();
 const adminStore = new InMemoryAdminPrivacyStore();
 const publisher = new InMemoryRealtimePublisher();
 const otpService = new OtpService(new InMemoryOtpRepository(), () => secret);
+const sequentialDispatch = new SequentialDispatchOrchestrator({
+  repo,
+  store: dispatchStore,
+  publisher,
+  async sendAdminEmail(payload) {
+    visitStore.notifications.push({
+      id: `${payload.bookingId}-escalation`,
+      recipientUserId: payload.to,
+      channel: 'ses',
+      language: 'en',
+      subject: payload.subject,
+      body: payload.body,
+      sentAtIso: payload.sentAtIso,
+    });
+    console.warn(`[EMAIL -> ${payload.to}] ${payload.subject}\n${payload.body}`);
+    const webhookUrl = cleanEnv(process.env.ADMIN_EMAIL_WEBHOOK_URL);
+    if (webhookUrl) {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch((err) => console.error('Admin email webhook error:', err));
+    }
+  },
+});
 const paymentProvider = new RazorpayTestPaymentProvider(async () => ({
   keyId: process.env.RAZORPAY_TEST_KEY_ID ?? 'rzp_test_local_demo',
   keySecret: process.env.RAZORPAY_TEST_KEY_SECRET ?? 'rzp_test_secret',
@@ -128,6 +166,10 @@ const authHandler = createAuthHandler({
     cognitoDomain,
     cognitoClientId,
     cognitoUserPoolId: process.env.COGNITO_USER_POOL_ID ?? '',
+    googleClientId,
+    googleClientSecretConfigured: Boolean(
+      googleClientSecret && !googleClientSecret.includes('REPLACE'),
+    ),
     redirectUri: process.env.REDIRECT_URI ?? 'http://localhost:5173/auth/callback',
     allowedOrigins: ['http://localhost:5173'],
     secureCookies: process.env.COOKIE_SECURE === 'true',
@@ -138,10 +180,42 @@ const authHandler = createAuthHandler({
   otpService: new OtpService(new InMemoryOtpRepository(), () => secret),
   getSigningSecret: async () => secret,
   cognitoClient: {
-    async revokeToken() {},
+    async revokeToken(refreshToken: string) {
+      if (useDirectGoogle && refreshToken) {
+        await fetch('https://oauth2.googleapis.com/revoke', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ token: refreshToken }).toString(),
+        });
+      }
+    },
     async globalSignOut() {},
   },
   async exchangeToken(params) {
+    if (useDirectGoogle) {
+      const form = new URLSearchParams(params);
+      if (googleClientSecret && !googleClientSecret.includes('REPLACE')) {
+        form.set('client_secret', googleClientSecret);
+      }
+      const res = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+      });
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        console.error('Google OAuth token exchange failed:', res.status, errBody);
+        throw new Error(`Google OAuth exchange failed: ${res.status}`);
+      }
+      return (await res.json()) as {
+        access_token: string;
+        id_token: string;
+        refresh_token?: string;
+        expires_in: number;
+        token_type: string;
+      };
+    }
+
     const res = await fetch(`${cognitoDomain.replace(/\/$/, '')}/oauth2/token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -169,6 +243,39 @@ const bookingHandler = createBookingHandler({
   rateLimiter,
   locationService: new LocationServiceAdapter(repo, '', ''),
   resolveCallerUser: resolveDevUser,
+  async issueBookingOtp(booking, actorId) {
+    const issued = await otpService.issueOtp({
+      subjectKey: `booking:${booking.id}`,
+      purpose: 'door_confirmation',
+      actorId,
+      ttlMs: 24 * 60 * 60 * 1000,
+    });
+    const visit = visitStore.getOrInitVisit(booking.id);
+    visit.doorOtpId = issued.otpId;
+    visit.doorHelperConfirmed = true;
+    visitStore.saveVisit(visit);
+    visitStore.activeDoorOtpDisplay.set(booking.id, {
+      otpId: issued.otpId,
+      code: issued.plainCode,
+      expiresAtMs: issued.expiresAtMs,
+    });
+    return {
+      otpId: issued.otpId,
+      code: issued.plainCode,
+      expiresAtMs: issued.expiresAtMs,
+    };
+  },
+  async onBookingRequested(booking) {
+    // Refresh seeded verified volunteers so local testing has active nearby helpers ready
+    const nowIso = new Date().toISOString();
+    const allVols = await dispatchStore.listAllVolunteersExt();
+    for (const v of allVols) {
+      if (v.status === 'verified' && v.online) {
+        await dispatchStore.saveVolunteerExt({ ...v, lastSeenIso: nowIso });
+      }
+    }
+    await sequentialDispatch.startAdminHoldAndDispatch(booking.id);
+  },
 });
 
 const volunteerHandler = createVolunteerHandler({
@@ -185,6 +292,7 @@ const dispatchHandler = createDispatchHttpHandler({
   repo,
   rateLimiter,
   publisher,
+  sequentialDispatch,
   resolveCallerUser: resolveDevUser,
 });
 
@@ -211,6 +319,7 @@ const adminHandler = createAdminHandler({
   visitStore,
   adminStore,
   rateLimiter,
+  sequentialDispatch,
   resolveAdminCaller: (ev) => ({
     ...resolveDevUser(ev),
     groups: ['admin'],
@@ -317,15 +426,6 @@ const server = http.createServer(async (req, res) => {
     result = await dispatchHandler(event);
   } else {
     result = await bookingHandler(event);
-    // In local dev, auto-trigger dispatch Round 1 when booking transitions to SEARCHING
-    const reqMatch = url.pathname.match(/^\/api\/bookings\/([^/]+)\/request$/);
-    if (reqMatch && result.statusCode === 200) {
-      await executeDispatchRound({
-        bookingId: decodeURIComponent(reqMatch[1]!),
-        roundNumber: 1,
-        deps: { store: dispatchStore, repo, publisher },
-      });
-    }
   }
 
   const headers: Record<string, string | string[]> = {};
@@ -340,7 +440,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
+  const authMode = useDirectGoogle ? 'direct Google OAuth (dev fallback)' : 'Amazon Cognito';
   console.info(
-    `Saathi local dev API listening on http://localhost:${port} (auth + booking + location + volunteer + dispatch)`,
+    `Saathi local dev API listening on http://localhost:${port} [auth=${authMode}]`,
   );
 });

@@ -13,11 +13,22 @@ export interface ServiceTileProps {
 function renderServiceIcon(iconName: ServiceDefinition['iconName']) {
   switch (iconName) {
     case 'shopping-bag':
-      return <ShoppingBag size={30} color="#0F4C5C" aria-hidden="true" />;
+      return <ShoppingBag size={28} aria-hidden="true" />;
     case 'hospital':
-      return <HeartHandshake size={30} color="#0F4C5C" aria-hidden="true" />;
+      return <HeartHandshake size={28} aria-hidden="true" />;
     case 'sun':
-      return <Sun size={30} color="#0F4C5C" aria-hidden="true" />;
+      return <Sun size={28} aria-hidden="true" />;
+  }
+}
+
+function medallionTone(iconName: ServiceDefinition['iconName']): string {
+  switch (iconName) {
+    case 'shopping-bag':
+      return 'icon-medallion icon-medallion--teal';
+    case 'hospital':
+      return 'icon-medallion icon-medallion--warm';
+    case 'sun':
+      return 'icon-medallion icon-medallion--green';
   }
 }
 
@@ -28,13 +39,11 @@ export function ServiceTile({ service, selected = false, onSelect }: ServiceTile
 
   return (
     <Card
-      highlight={selected}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '1rem',
-      }}
+      className={
+        selected
+          ? 'service-tile-card service-tile-card--selected'
+          : 'service-tile-card'
+      }
     >
       <div>
         <div
@@ -42,21 +51,11 @@ export function ServiceTile({ service, selected = false, onSelect }: ServiceTile
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '0.75rem',
+            gap: '0.75rem',
+            marginBottom: '1.15rem',
           }}
         >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '56px',
-              height: '56px',
-              borderRadius: '14px',
-              backgroundColor: '#FBE9D6',
-              border: '1.5px solid #9FB3BA',
-            }}
-          >
+          <span className={medallionTone(service.iconName)}>
             {renderServiceIcon(service.iconName)}
           </span>
 
@@ -68,19 +67,42 @@ export function ServiceTile({ service, selected = false, onSelect }: ServiceTile
           ) : null}
         </div>
 
-        <h3 style={{ marginBottom: '0.5rem' }}>{t(service.titleKey)}</h3>
-        <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
+        <h3 style={{ marginBottom: '0.45rem', fontSize: '1.35rem' }}>{t(service.titleKey)}</h3>
+        <p style={{ color: 'var(--color-text-muted)', marginBottom: 0 }}>
           {t(service.descriptionKey)}
         </p>
       </div>
 
-      <div>
-        <p style={{ fontWeight: 700, color: 'var(--color-primary)', marginBottom: '0.75rem' }}>
-          {t(service.durationHintKey)} • {t('services.fromPrice', { price: formattedPrice })}
-        </p>
+      <div
+        style={{
+          paddingTop: '1rem',
+          borderTop: '1px solid var(--color-border)',
+          display: 'grid',
+          gap: '0.9rem',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ color: 'var(--color-text-muted)', fontWeight: 700, fontSize: 'max(16px, 0.92rem)' }}>
+            {t(service.durationHintKey)}
+          </span>
+          <strong
+            className="tabular-nums"
+            style={{ color: 'var(--color-primary)', fontSize: '1.15rem' }}
+          >
+            {t('services.fromPrice', { price: formattedPrice })}
+          </strong>
+        </div>
         {onSelect ? (
           <Button
-            variant={selected ? 'primary' : 'secondary'}
+            variant={selected ? 'action' : 'secondary'}
             fullWidth
             onClick={() => onSelect(service.id)}
             aria-pressed={selected}

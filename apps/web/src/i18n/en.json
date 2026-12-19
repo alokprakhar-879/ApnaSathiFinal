@@ -400,7 +400,11 @@
     "noHelperBody": "All nearby helpers are currently busy. You can retry the search or reschedule for another time.",
     "retryCta": "Retry search",
     "rescheduleCta": "Reschedule visit",
-    "shareExpired": "This shared status link has expired or is invalid."
+    "shareExpired": "This shared status link has expired or is invalid.",
+    "adminHoldNote": "Checking with admin desk (10 seconds), then offering to the nearest available helper...",
+    "offeringNearestNote": "Offering to nearest helper ({{name}}, {{distance}} km away) — waiting up to 5 minutes...",
+    "bookingDoorCodeTitle": "Your 4-digit home verification code",
+    "bookingDoorCodeBody": "Share this unique 4-digit number with your volunteer when they reach your home so they can enter it to start the visit."
   },
   "visit": {
     "checklistTitle": "Visit checklist",

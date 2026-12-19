@@ -70,8 +70,9 @@ export function PriceCard({
       >
         <span style={{ fontWeight: 700, color: mutedColor }}>{t('pricing.total')}</span>
         <span
+          className="tabular-nums"
           style={{
-            fontSize: isDark ? '2.25rem' : '1.45rem',
+            fontSize: isDark ? '2.25rem' : '1.5rem',
             fontWeight: 700,
             color: textColor,
           }}

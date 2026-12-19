@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { LogIn, Phone, ShieldCheck } from 'lucide-react';
+import { Lock, LogIn, Phone, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -33,8 +33,11 @@ export function LoginPage() {
         return;
       }
       window.location.assign(res.url);
-    } catch {
-      setErrorMsg(t('auth.callbackError'));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMsg(
+        msg && msg !== 'Failed to start sign-in' ? msg : t('auth.callbackError'),
+      );
     } finally {
       setBusy(false);
     }
@@ -85,20 +88,21 @@ export function LoginPage() {
 
   return (
     <main id="main-content" className="section">
-      <div className="container" style={{ maxWidth: '580px' }}>
+      <div className="container auth-page-shell">
         <NotEmergencyNoticeCard />
-        <Card>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-            <ShieldCheck size={28} color="#0F4C5C" aria-hidden="true" />
-            <h1 style={{ margin: 0, fontSize: '1.85rem' }}>{t('auth.loginTitle')}</h1>
+        <Card style={{ padding: '2.25rem 2rem', boxShadow: 'var(--shadow-elevated)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.5rem' }}>
+            <span className="icon-medallion icon-medallion--teal">
+              <ShieldCheck size={28} aria-hidden="true" />
+            </span>
+            <h1 style={{ margin: 0, fontSize: '1.9rem' }}>{t('auth.loginTitle')}</h1>
+            <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>
+              {t('auth.loginSubtitle')}
+            </p>
           </div>
 
-          <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
-            {t('auth.loginSubtitle')}
-          </p>
-
           {errorMsg ? (
-            <div style={{ marginBottom: '1rem' }}>
+            <div style={{ marginBottom: '1.15rem' }}>
               <Toast tone="error" message={errorMsg} onDismiss={() => setErrorMsg(null)} />
             </div>
           ) : null}
@@ -113,16 +117,7 @@ export function LoginPage() {
             {t('auth.googleCta')}
           </Button>
 
-          <p
-            style={{
-              textAlign: 'center',
-              color: 'var(--color-text-muted)',
-              margin: '1.25rem 0',
-              fontWeight: 700,
-            }}
-          >
-            {t('auth.orDivider')}
-          </p>
+          <div className="divider-text">{t('auth.orDivider')}</div>
 
           {!showPhoneFlow ? (
             <Button
@@ -138,7 +133,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="saathi-phone-input"
-                  style={{ display: 'block', fontWeight: 700, marginBottom: '0.4rem' }}
+                  style={{ display: 'block', fontWeight: 700, marginBottom: '0.45rem' }}
                 >
                   {t('auth.phoneLabel')}
                 </label>
@@ -157,7 +152,7 @@ export function LoginPage() {
               </Button>
             </form>
           ) : (
-            <form onSubmit={(e) => void handleVerifyPhoneOtp(e)} style={{ display: 'grid', gap: '1rem' }}>
+            <form onSubmit={(e) => void handleVerifyPhoneOtp(e)} style={{ display: 'grid', gap: '1.1rem' }}>
               <p style={{ fontWeight: 700, margin: 0 }}>
                 {t('auth.enterOtpPrompt', { phone: phoneNumber })}
               </p>
@@ -184,11 +179,17 @@ export function LoginPage() {
             style={{
               marginTop: '1.5rem',
               marginBottom: 0,
+              paddingTop: '1.1rem',
+              borderTop: '1px solid var(--color-border)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '0.55rem',
               color: 'var(--color-text-muted)',
-              fontSize: 'max(16px, 0.92rem)',
+              fontSize: 'max(16px, 0.9rem)',
             }}
           >
-            {t('auth.staySignedInNote')}
+            <Lock size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: '0.15rem' }} />
+            <span>{t('auth.staySignedInNote')}</span>
           </p>
         </Card>
       </div>

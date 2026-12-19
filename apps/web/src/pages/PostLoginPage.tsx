@@ -47,37 +47,41 @@ export function PostLoginPage() {
     title: string;
     description: string;
     icon: JSX.Element;
+    tone: string;
   }> = [
     {
       intent: 'need_help',
       title: t('postLogin.roles.needHelp.title'),
       description: t('postLogin.roles.needHelp.description'),
-      icon: <UserCheck size={30} color="#0F4C5C" aria-hidden="true" />,
+      icon: <UserCheck size={28} aria-hidden="true" />,
+      tone: 'icon-medallion icon-medallion--teal',
     },
     {
       intent: 'book_for_parent',
       title: t('postLogin.roles.bookForParent.title'),
       description: t('postLogin.roles.bookForParent.description'),
-      icon: <HeartHandshake size={30} color="#A64B00" aria-hidden="true" />,
+      icon: <HeartHandshake size={28} aria-hidden="true" />,
+      tone: 'icon-medallion icon-medallion--warm',
     },
     {
       intent: 'want_to_help',
       title: t('postLogin.roles.wantToHelp.title'),
       description: t('postLogin.roles.wantToHelp.description'),
-      icon: <BadgeCheck size={30} color="#1B6B3A" aria-hidden="true" />,
+      icon: <BadgeCheck size={28} aria-hidden="true" />,
+      tone: 'icon-medallion icon-medallion--green',
     },
   ];
 
   return (
     <main id="main-content" className="section">
-      <div className="container" style={{ maxWidth: '960px' }}>
-        <p style={{ fontWeight: 700, color: 'var(--color-primary)', marginBottom: '0.25rem' }}>
-          {t('postLogin.greeting', { name: user?.name ?? '' })}
-        </p>
-        <h1>{t('postLogin.question')}</h1>
-        <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
-          {t('postLogin.subtitle')}
-        </p>
+      <div className="container" style={{ maxWidth: '1040px' }}>
+        <div className="section-header" style={{ marginBottom: '2rem' }}>
+          <span className="section-header__eyebrow">
+            {t('postLogin.greeting', { name: user?.name ?? '' })}
+          </span>
+          <h1 style={{ marginBottom: '0.5rem' }}>{t('postLogin.question')}</h1>
+          <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>{t('postLogin.subtitle')}</p>
+        </div>
 
         {savedNotice ? (
           <div style={{ marginBottom: '1.5rem' }}>
@@ -92,17 +96,14 @@ export function PostLoginPage() {
               <Card
                 key={item.intent}
                 highlight={isSelected}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                }}
+                className={isSelected ? 'service-tile-card service-tile-card--selected' : 'service-tile-card'}
               >
                 <div>
-                  <div style={{ marginBottom: '0.75rem' }}>{item.icon}</div>
-                  <h2>{item.title}</h2>
-                  <p style={{ color: 'var(--color-text-muted)' }}>{item.description}</p>
+                  <span className={item.tone} style={{ marginBottom: '1.1rem' }}>
+                    {item.icon}
+                  </span>
+                  <h2 style={{ fontSize: '1.4rem', marginBottom: '0.45rem' }}>{item.title}</h2>
+                  <p style={{ color: 'var(--color-text-muted)', margin: 0 }}>{item.description}</p>
                 </div>
 
                 <Button
@@ -119,24 +120,34 @@ export function PostLoginPage() {
         </div>
 
         <Card>
-          <h2 style={{ fontSize: '1.35rem', marginBottom: '1rem' }}>
-            {t('postLogin.accountActionsTitle')}
-          </h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-            <Button
-              variant="secondary"
-              icon={<LogOut size={20} />}
-              onClick={() => void handleLogoutDevice()}
-            >
-              {t('postLogin.logoutDevice')}
-            </Button>
-            <Button
-              variant="ghost"
-              icon={<ShieldOff size={20} />}
-              onClick={() => void handleLogoutEverywhere()}
-            >
-              {t('postLogin.logoutEverywhere')}
-            </Button>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
+            <h2 style={{ fontSize: '1.25rem', margin: 0 }}>
+              {t('postLogin.accountActionsTitle')}
+            </h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <Button
+                variant="secondary"
+                icon={<LogOut size={20} />}
+                onClick={() => void handleLogoutDevice()}
+              >
+                {t('postLogin.logoutDevice')}
+              </Button>
+              <Button
+                variant="ghost"
+                icon={<ShieldOff size={20} />}
+                onClick={() => void handleLogoutEverywhere()}
+              >
+                {t('postLogin.logoutEverywhere')}
+              </Button>
+            </div>
           </div>
         </Card>
       </div>

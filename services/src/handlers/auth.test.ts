@@ -230,4 +230,108 @@ describe('Auth Lambda Handler', () => {
       (res.multiValueHeaders?.['Set-Cookie'] ?? []).map(String).some((c) => c.includes('Max-Age=0')),
     ).toBe(true);
   });
+
+  it('uses direct Google OAuth PKCE fallback in dev when Cognito is still a placeholder', async () => {
+    const rateLimiter = new DynamoRateLimiter(new SimpleRateDb(), 'rate-table', () => 1_700_000_000);
+    const otpService = new OtpService(new InMemoryOtpRepository(), () => signingSecret, () => 1_700_000_000_000);
+    const exchangeToken = vi.fn(async () => ({
+      access_token: 'google-acc',
+      id_token: makeJwt({
+        sub: 'google-sub-1',
+        email: 'ankit@example.com',
+        name: 'Ankit',
+        exp: 1_700_003_600,
+      }),
+      refresh_token: 'google-ref',
+      expires_in: 3600,
+      token_type: 'Bearer',
+    }));
+
+    const missingSecretHandler = createAuthHandler({
+      config: {
+        env: 'dev',
+        cognitoDomain: 'https://saathi-dev-REPLACE.auth.ap-south-1.amazoncognito.com',
+        cognitoClientId: 'REPLACE_WITH_COGNITO_APP_CLIENT_ID',
+        cognitoUserPoolId: 'ap-south-1_REPLACE_ME',
+        googleClientId: 'demo-google-client.apps.googleusercontent.com',
+        googleClientSecretConfigured: false,
+        redirectUri: 'http://localhost:5173/auth/callback',
+        allowedOrigins: ['http://localhost:5173'],
+        secureCookies: false,
+        rateLimitTableName: 'rate-table',
+        auditTableName: 'audit-table',
+      },
+      rateLimiter,
+      otpService,
+      cognitoClient: { revokeToken: async () => undefined, globalSignOut: async () => undefined },
+      exchangeToken,
+      getSigningSecret: async () => signingSecret,
+      nowEpochSec: () => 1_700_000_000,
+    });
+
+    const missingRes = await missingSecretHandler(
+      makeEvent({
+        httpMethod: 'GET',
+        path: '/api/auth/login-url',
+        headers: { origin: 'http://localhost:5173' },
+      }),
+    );
+    expect(missingRes.statusCode).toBe(400);
+    expect(JSON.parse(missingRes.body).errorCode).toBe('GOOGLE_SECRET_MISSING');
+
+    const readyHandler = createAuthHandler({
+      config: {
+        env: 'dev',
+        cognitoDomain: 'https://saathi-dev-REPLACE.auth.ap-south-1.amazoncognito.com',
+        cognitoClientId: 'REPLACE_WITH_COGNITO_APP_CLIENT_ID',
+        cognitoUserPoolId: 'ap-south-1_REPLACE_ME',
+        googleClientId: 'demo-google-client.apps.googleusercontent.com',
+        googleClientSecretConfigured: true,
+        redirectUri: 'http://localhost:5173/auth/callback',
+        allowedOrigins: ['http://localhost:5173'],
+        secureCookies: false,
+        rateLimitTableName: 'rate-table',
+        auditTableName: 'audit-table',
+      },
+      rateLimiter: new DynamoRateLimiter(new SimpleRateDb(), 'rate-table', () => 1_700_000_000),
+      otpService,
+      cognitoClient: { revokeToken: async () => undefined, globalSignOut: async () => undefined },
+      exchangeToken,
+      getSigningSecret: async () => signingSecret,
+      nowEpochSec: () => 1_700_000_000,
+    });
+
+    const loginRes = await readyHandler(
+      makeEvent({
+        httpMethod: 'GET',
+        path: '/api/auth/login-url',
+        headers: { origin: 'http://localhost:5173' },
+      }),
+    );
+    expect(loginRes.statusCode).toBe(200);
+    const parsedUrl = new URL(JSON.parse(loginRes.body).url as string);
+    expect(parsedUrl.origin).toBe('https://accounts.google.com');
+    expect(parsedUrl.searchParams.get('client_id')).toBe(
+      'demo-google-client.apps.googleusercontent.com',
+    );
+    const state = parsedUrl.searchParams.get('state')!;
+    const pkceCookie = String((loginRes.multiValueHeaders?.['Set-Cookie'] ?? [])[0]).split(';')[0]!;
+
+    const cbRes = await readyHandler(
+      makeEvent({
+        httpMethod: 'POST',
+        path: '/api/auth/callback',
+        headers: { origin: 'http://localhost:5173', cookie: pkceCookie },
+        body: JSON.stringify({ code: 'google-code-123', state }),
+      }),
+    );
+    expect(cbRes.statusCode).toBe(200);
+    expect(exchangeToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        client_id: 'demo-google-client.apps.googleusercontent.com',
+        code: 'google-code-123',
+      }),
+    );
+    expect(JSON.parse(cbRes.body).user.email).toBe('ankit@example.com');
+  });
 });

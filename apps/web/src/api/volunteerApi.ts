@@ -2,6 +2,7 @@ import type {
   BookingLiveStatusView,
   BookingServiceType,
   IncomingRequestCard,
+  SequentialDispatchState,
   VehicleType,
   VolunteerExtendedRecord,
 } from '@saathi/shared';
@@ -106,10 +107,10 @@ export async function volunteerCancelBooking(bookingId: string) {
 }
 
 export async function getBookingLiveStatus(bookingId: string) {
-  return volFetch<{ statusView?: BookingLiveStatusView }>(
-    `/bookings/${encodeURIComponent(bookingId)}/live-status`,
-    { method: 'GET' },
-  );
+  return volFetch<{
+    statusView?: BookingLiveStatusView;
+    dispatchState?: SequentialDispatchState | null;
+  }>(`/bookings/${encodeURIComponent(bookingId)}/live-status`, { method: 'GET' });
 }
 
 export async function createFamilyShareLink(bookingId: string) {

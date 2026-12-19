@@ -1,76 +1,93 @@
 :root {
   /* Elder-friendly calm, warm, high-contrast palette */
-  --color-bg: #FFFBF5;
+  --color-bg: #FAF6F0;
+  --color-bg-subtle: #F3ECE2;
   --color-surface: #FFFFFF;
+  --color-surface-soft: #FBF9F6;
   --color-text: #14272E;
-  --color-text-muted: #3F545C;
+  --color-text-muted: #425962;
   --color-primary: #0F4C5C;
   --color-primary-hover: #0B3A47;
+  --color-primary-soft: #E6F0F2;
   --color-primary-text: #FFFFFF;
   --color-action: #A64B00;
   --color-action-hover: #873C00;
   --color-action-text: #FFFFFF;
-  --color-highlight: #FBE9D6;
-  --color-success: #1B6B3A;
-  --color-success-bg: #E7F5EC;
+  --color-highlight: #FDF1E3;
+  --color-highlight-strong: #FBE4C8;
+  --color-success: #166534;
+  --color-success-bg: #EAF6EE;
   --color-warning: #8A5A00;
-  --color-warning-bg: #FDF4E0;
+  --color-warning-bg: #FEF6E2;
   --color-error: #B3261E;
-  --color-error-bg: #FDECEA;
-  --color-border: #9FB3BA;
+  --color-error-bg: #FDEEEC;
+  --color-border: #D5DFE3;
+  --color-border-strong: #94AAB2;
   --color-focus: #0F4C5C;
 
   /* Typography */
   --font-sans: 'Atkinson Hyperlegible', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --font-size-base: 18px;
   --font-size-min: 16px;
-  --font-size-lg: 1.2rem;
-  --font-size-h1: clamp(1.75rem, 3.2vw, 2.5rem); /* 28px - 40px */
-  --font-size-h2: clamp(1.55rem, 2.4vw, 2.1rem); /* ~28px - 38px */
-  --font-size-h3: 1.35rem;
+  --font-size-lg: 1.18rem;
+  --font-size-h1: clamp(2rem, 3.6vw, 3rem); /* 32px - 48px */
+  --font-size-h2: clamp(1.6rem, 2.5vw, 2.25rem); /* ~29px - 40px */
+  --font-size-h3: 1.28rem;
   --line-height-base: 1.6;
 
   /* Spacing & Targets */
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-pill: 9999px;
-  --btn-min-height: 56px;
+  --btn-min-height: 54px;
   --tap-min-size: 48px;
   --space-1: 0.5rem;
   --space-2: 0.75rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
-  --space-6: 3rem;
-  --space-7: 4.5rem;
+  --space-6: 3.25rem;
+  --space-7: 4.75rem;
 
-  /* Elevation */
-  --shadow-card: 0 4px 18px rgba(20, 39, 46, 0.07);
-  --shadow-elevated: 0 12px 32px rgba(20, 39, 46, 0.12);
+  /* Refined Layered Elevation */
+  --shadow-xs: 0 1px 2px rgba(20, 39, 46, 0.05);
+  --shadow-card: 0 1px 3px rgba(20, 39, 46, 0.05), 0 8px 24px -8px rgba(20, 39, 46, 0.09);
+  --shadow-card-hover: 0 2px 6px rgba(20, 39, 46, 0.07), 0 16px 36px -12px rgba(15, 76, 92, 0.16);
+  --shadow-elevated: 0 18px 48px -12px rgba(20, 39, 46, 0.22), 0 4px 12px rgba(20, 39, 46, 0.08);
+  --shadow-btn-action: 0 4px 14px -2px rgba(166, 75, 0, 0.34);
+  --shadow-btn-primary: 0 4px 14px -2px rgba(15, 76, 92, 0.28);
 }
 
 html[data-large-text='true'],
 html[data-text-scale='large'] {
   --font-size-base: 20px;
-  --font-size-h1: clamp(1.95rem, 3.4vw, 2.6rem);
-  --font-size-h2: clamp(1.65rem, 2.5vw, 2.2rem);
+  --font-size-h1: clamp(2.1rem, 3.6vw, 2.8rem);
+  --font-size-h2: clamp(1.7rem, 2.5vw, 2.25rem);
 }
 
 html[data-text-scale='xlarge'] {
   --font-size-base: 22px;
-  --font-size-h1: clamp(2.1rem, 3.8vw, 2.75rem);
-  --font-size-h2: clamp(1.75rem, 2.8vw, 2.35rem);
+  --font-size-h1: clamp(2.15rem, 3.8vw, 2.85rem);
+  --font-size-h2: clamp(1.78rem, 2.8vw, 2.35rem);
 }
 
 html[data-high-contrast='true'] {
   --color-bg: #FFFFFF;
+  --color-bg-subtle: #F2F2F2;
   --color-surface: #FFFFFF;
+  --color-surface-soft: #FFFFFF;
   --color-text: #000000;
   --color-text-muted: #14272E;
   --color-primary: #062D38;
+  --color-primary-soft: #E0ECEF;
   --color-action: #7A3200;
   --color-highlight: #F7D8B6;
+  --color-highlight-strong: #F2C99A;
   --color-border: #14272E;
+  --color-border-strong: #000000;
   --color-focus: #000000;
+  --shadow-card: none;
+  --shadow-card-hover: none;
 }

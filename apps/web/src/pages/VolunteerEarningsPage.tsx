@@ -25,33 +25,35 @@ export function VolunteerEarningsPage() {
   return (
     <main id="main-content" className="section">
       <div className="container" style={{ maxWidth: '880px', display: 'grid', gap: '1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <IndianRupee size={28} color="#0F4C5C" aria-hidden="true" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <span className="icon-medallion icon-medallion--teal" style={{ width: '50px', height: '50px' }}>
+            <IndianRupee size={26} aria-hidden="true" />
+          </span>
           <h1 style={{ margin: 0 }}>{t('visit.earnings.title')}</h1>
         </div>
 
         <div className="cards-grid-3">
           <Card>
-            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.25rem' }}>
+            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.4rem', fontWeight: 700 }}>
               {t('visit.earnings.cashTotal')}
             </p>
-            <strong style={{ fontSize: '1.6rem', color: 'var(--color-primary)' }}>
+            <strong className="tabular-nums" style={{ fontSize: '1.85rem', color: 'var(--color-primary)' }}>
               {formatInrFromPaise(data?.cashTotalPaise ?? 0, locale)}
             </strong>
           </Card>
           <Card>
-            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.25rem' }}>
+            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.4rem', fontWeight: 700 }}>
               {t('visit.earnings.onlineTotal')}
             </p>
-            <strong style={{ fontSize: '1.6rem', color: 'var(--color-primary)' }}>
+            <strong className="tabular-nums" style={{ fontSize: '1.85rem', color: 'var(--color-primary)' }}>
               {formatInrFromPaise(data?.onlineTotalPaise ?? 0, locale)}
             </strong>
           </Card>
           <Card highlight>
-            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.25rem' }}>
+            <p style={{ color: 'var(--color-text-muted)', marginBottom: '0.4rem', fontWeight: 700 }}>
               {t('visit.earnings.weeklyTotal')} / {t('visit.earnings.monthlyTotal')}
             </p>
-            <strong style={{ fontSize: '1.35rem', color: 'var(--color-primary)' }}>
+            <strong className="tabular-nums" style={{ fontSize: '1.45rem', color: 'var(--color-primary)' }}>
               {formatInrFromPaise(data?.weeklyTotalPaise ?? 0, locale)} /{' '}
               {formatInrFromPaise(data?.monthlyTotalPaise ?? 0, locale)}
             </strong>

@@ -551,7 +551,19 @@ export function createVisitHandler(deps: VisitHandlerDeps) {
         return respond(200, { confirmed: false, blocked: true, flaggedForReview: true });
       }
 
-      // Confirmed "Yes, this is them" -> generate 4-digit OTP via Part 1 OtpService (salted HMAC hash only)
+      // Reuse active booking-time OTP if already issued, else generate a fresh 4-digit OTP
+      const existingDisplay = deps.visitStore.activeDoorOtpDisplay.get(booking.id);
+      if (visit.doorOtpId && existingDisplay && existingDisplay.expiresAtMs > now) {
+        visit.doorHelperConfirmed = true;
+        deps.visitStore.saveVisit(visit);
+        return respond(200, {
+          confirmed: true,
+          otpId: existingDisplay.otpId,
+          code: existingDisplay.code,
+          expiresAtMs: existingDisplay.expiresAtMs,
+        });
+      }
+
       const issued = await deps.otpService.issueOtp({
         subjectKey: `booking:${booking.id}`,
         purpose: 'door_confirmation',

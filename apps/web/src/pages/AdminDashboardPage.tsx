@@ -137,14 +137,16 @@ export function AdminDashboardPage() {
   return (
     <main id="main-content" className="section">
       <div className="container" style={{ display: 'grid', gap: '1.25rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <ShieldAlert size={30} color="#0F4C5C" aria-hidden="true" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <span className="icon-medallion icon-medallion--teal" style={{ width: '50px', height: '50px' }}>
+            <ShieldAlert size={26} aria-hidden="true" />
+          </span>
           <h1 style={{ margin: 0 }}>{t('admin.title')}</h1>
         </div>
 
         {notice ? <Toast tone="info" message={notice} onDismiss={() => setNotice(null)} /> : null}
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div className="admin-tabs-bar">
           {(
             [
               ['verification', t('admin.tabs.verification'), <CheckCircle2 size={18} />],
@@ -158,7 +160,8 @@ export function AdminDashboardPage() {
           ).map(([id, label, icon]) => (
             <Button
               key={id}
-              variant={tab === id ? 'primary' : 'secondary'}
+              variant={tab === id ? 'primary' : 'ghost'}
+              style={tab === id ? undefined : { borderColor: 'transparent' }}
               icon={icon}
               onClick={() => setTab(id)}
             >

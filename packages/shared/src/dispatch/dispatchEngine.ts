@@ -20,6 +20,10 @@ export const DEFAULT_DISPATCH_CONFIG: DispatchConfig = {
   noOnTheWayDeadlineMinutes: 15,
   shareTokenExpiryHours: 24,
   alertFallbackChannel: 'sns_email',
+  adminApprovalHoldSeconds: 10,
+  perVolunteerWaitSeconds: 300,
+  maxDispatchMinutes: 20,
+  adminEscalationEmail: 'ankitkumar820772@gmail.com',
 };
 
 export function haversineDistanceKm(
@@ -78,21 +82,10 @@ export interface EligibleCandidate {
   languageMatched: boolean;
 }
 
-/**
- * Pure candidate eligibility filter and shortlist sorter:
- * - Must be VERIFIED
- * - Must be online with lastSeen <= 2 minutes and not anti-abuse blocked
- * - Must offer the requested serviceType
- * - Must NOT already be on another active job
- * - Must NOT be in excludedVolunteerIds (e.g. re-dispatch after cancellation)
- * - Must be within current round radiusKm
- * - Sorted by: language match first, then nearest distance; capped at shortlistCap (default 20)
- */
-export function filterEligibleVolunteers(input: EligibilityInput): EligibleCandidate[] {
+function collectEligibleCandidates(input: EligibilityInput): EligibleCandidate[] {
   const cfg = input.config ?? DEFAULT_DISPATCH_CONFIG;
   const nowMs = input.nowMs ?? Date.now();
   const excluded = new Set(input.excludedVolunteerIds ?? []);
-
   const eligible: EligibleCandidate[] = [];
 
   for (const v of input.volunteers) {
@@ -124,6 +117,18 @@ export function filterEligibleVolunteers(input: EligibilityInput): EligibleCandi
     });
   }
 
+  return eligible;
+}
+
+/**
+ * Pure candidate eligibility filter and shortlist sorter:
+ * - Must be VERIFIED, online (lastSeen <= 2 min), not anti-abuse blocked, not on another job
+ * - Sorted by: language match first, then nearest distance; capped at shortlistCap (default 20)
+ */
+export function filterEligibleVolunteers(input: EligibilityInput): EligibleCandidate[] {
+  const cfg = input.config ?? DEFAULT_DISPATCH_CONFIG;
+  const eligible = collectEligibleCandidates(input);
+
   eligible.sort((a, b) => {
     if (a.languageMatched !== b.languageMatched) {
       return a.languageMatched ? -1 : 1;
@@ -132,6 +137,29 @@ export function filterEligibleVolunteers(input: EligibilityInput): EligibleCandi
   });
 
   return eligible.slice(0, cfg.shortlistCap);
+}
+
+/**
+ * Sequential nearest-volunteer ranking:
+ * Evaluates all verified, online, available eligible volunteers in the database and sorts
+ * strictly by ascending Haversine distance (nearest first) from the pickup coordinates.
+ */
+export function rankNearestVolunteers(
+  input: Omit<EligibilityInput, 'radiusKm'> & { radiusKm?: number },
+): EligibleCandidate[] {
+  const eligible = collectEligibleCandidates({
+    ...input,
+    radiusKm: input.radiusKm ?? 100,
+  });
+
+  eligible.sort((a, b) => {
+    if (a.distanceKm !== b.distanceKm) {
+      return a.distanceKm - b.distanceKm;
+    }
+    return b.volunteer.rating - a.volunteer.rating;
+  });
+
+  return eligible;
 }
 
 /**

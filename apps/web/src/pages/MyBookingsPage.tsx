@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  CalendarCheck,
   CheckCircle2,
   Clock,
   MapPin,
@@ -15,22 +16,26 @@ import { Button, Card, Toast } from '../components/ui/index.js';
 function statusBadgeProps(status: BookingStatus) {
   switch (status) {
     case 'COMPLETED':
-      return { className: 'saathi-pill-badge saathi-pill-badge--success', icon: <CheckCircle2 size={18} aria-hidden="true" /> };
+      return {
+        className: 'saathi-pill-badge saathi-pill-badge--success',
+        icon: <CheckCircle2 size={18} aria-hidden="true" />,
+      };
     case 'CANCELLED':
     case 'NO_VOLUNTEER_FOUND':
       return {
-        className: 'saathi-pill-badge',
-        style: {
-          backgroundColor: 'var(--color-error-bg)',
-          color: 'var(--color-error)',
-          border: '1.5px solid var(--color-error)',
-        },
+        className: 'saathi-pill-badge saathi-pill-badge--error',
         icon: <XCircle size={18} aria-hidden="true" />,
       };
     case 'SEARCHING':
-      return { className: 'saathi-pill-badge saathi-pill-badge--warning', icon: <Search size={18} aria-hidden="true" /> };
+      return {
+        className: 'saathi-pill-badge saathi-pill-badge--warning',
+        icon: <Search size={18} aria-hidden="true" />,
+      };
     default:
-      return { className: 'saathi-pill-badge saathi-pill-badge--warning', icon: <Clock size={18} aria-hidden="true" /> };
+      return {
+        className: 'saathi-pill-badge saathi-pill-badge--warning',
+        icon: <Clock size={18} aria-hidden="true" />,
+      };
   }
 }
 
@@ -75,7 +80,7 @@ export function MyBookingsPage() {
 
   return (
     <main id="main-content" className="section">
-      <div className="container" style={{ maxWidth: '900px' }}>
+      <div className="container" style={{ maxWidth: '940px' }}>
         <div
           style={{
             display: 'flex',
@@ -83,7 +88,7 @@ export function MyBookingsPage() {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '1rem',
-            marginBottom: '1.5rem',
+            marginBottom: '2rem',
           }}
         >
           <div>
@@ -103,17 +108,25 @@ export function MyBookingsPage() {
 
         {loading ? (
           <Card>
-            <p style={{ margin: 0 }}>…</p>
+            <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>…</p>
           </Card>
         ) : bookings.length === 0 ? (
-          <Card>
-            <p style={{ marginBottom: '1rem' }}>{t('myBookings.empty')}</p>
+          <Card style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
+            <span
+              className="icon-medallion icon-medallion--teal"
+              style={{ margin: '0 auto 1rem' }}
+            >
+              <CalendarCheck size={28} aria-hidden="true" />
+            </span>
+            <p style={{ marginBottom: '1.25rem', color: 'var(--color-text-muted)' }}>
+              {t('myBookings.empty')}
+            </p>
             <Button variant="action" onClick={() => navigate('/book')}>
               {t('myBookings.newBookingCta')}
             </Button>
           </Card>
         ) : (
-          <div style={{ display: 'grid', gap: '1rem' }}>
+          <div style={{ display: 'grid', gap: '1.15rem' }}>
             {bookings.map((booking) => {
               const badge = statusBadgeProps(booking.status);
               const canCancel = CANCELLABLE_STATUSES.includes(booking.status);
@@ -123,23 +136,31 @@ export function MyBookingsPage() {
                     style={{
                       display: 'flex',
                       flexWrap: 'wrap',
-                      alignItems: 'center',
+                      alignItems: 'flex-start',
                       justifyContent: 'space-between',
-                      gap: '0.75rem',
-                      marginBottom: '0.75rem',
+                      gap: '0.85rem',
+                      marginBottom: '1rem',
                     }}
                   >
                     <div>
-                      <h2 style={{ fontSize: '1.35rem', marginBottom: '0.2rem' }}>
+                      <h2 style={{ fontSize: '1.35rem', marginBottom: '0.3rem' }}>
                         {t(`booking.service.${booking.serviceType}.title`)}
                         {booking.elderName ? ` • ${booking.elderName}` : ''}
                       </h2>
-                      <p style={{ margin: 0, color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <p
+                        style={{
+                          margin: 0,
+                          color: 'var(--color-text-muted)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                        }}
+                      >
                         <MapPin size={18} aria-hidden="true" />
                         <span>{booking.pickup.text}</span>
                       </p>
                     </div>
-                    <span className={badge.className} style={badge.style}>
+                    <span className={badge.className}>
                       {badge.icon}
                       <span>{t(`myBookings.status.${booking.status}`)}</span>
                     </span>
@@ -152,10 +173,15 @@ export function MyBookingsPage() {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: '1rem',
+                      paddingTop: '1rem',
+                      borderTop: '1px solid var(--color-border)',
                     }}
                   >
-                    <strong style={{ color: 'var(--color-primary)', fontSize: '1.2rem' }}>
-                      {formatInrFromPaise(booking.priceEstimate.totalPaise, locale)} ({booking.paymentMethod.toUpperCase()})
+                    <strong className="tabular-nums" style={{ color: 'var(--color-primary)', fontSize: '1.22rem' }}>
+                      {formatInrFromPaise(booking.priceEstimate.totalPaise, locale)}{' '}
+                      <span style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
+                        ({booking.paymentMethod.toUpperCase()})
+                      </span>
                     </strong>
                     {canCancel ? (
                       <Button

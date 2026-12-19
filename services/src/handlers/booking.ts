@@ -44,6 +44,11 @@ export interface BookingDependencies {
   locationService: LocationServiceAdapter;
   nowIso?: () => string;
   resolveCallerUser?: (event: APIGatewayProxyEvent) => { userId: string; lang: 'en' | 'hi' } | null;
+  issueBookingOtp?: (
+    booking: BookingRecord,
+    actorId: string,
+  ) => Promise<{ otpId: string; code: string; expiresAtMs: number }>;
+  onBookingRequested?: (booking: BookingRecord) => Promise<void>;
 }
 
 function defaultResolveCallerUser(
@@ -432,24 +437,36 @@ export function createBookingHandler(deps: BookingDependencies) {
               expectedVersion: existing.version,
               toStatus: 'SEARCHING',
               nowIso: ts,
-              // Part 3 stub: dispatch broadcast to nearby verified volunteers will trigger from here
               dispatchIntentRecordedAtIso: ts,
             });
+            const issuedDoorOtp = deps.issueBookingOtp
+              ? await deps.issueBookingOtp(updated, caller.userId)
+              : null;
+            if (deps.onBookingRequested) {
+              await deps.onBookingRequested(updated);
+            }
             await deps.repo.writeAuditLog({
               entityType: 'BOOKING',
               entityId: updated.id,
               actorId: caller.userId,
               action: 'BOOKING_REQUESTED_SEARCHING',
               timestampIso: ts,
-              details: { dispatchStub: 'PART_3_PENDING', geohash: updated.pickup.geohash },
+              details: {
+                dispatchMode: deps.onBookingRequested ? 'ADMIN_FIRST_SEQUENTIAL' : 'PART_3_PENDING',
+                geohash: updated.pickup.geohash,
+                doorOtpIssued: Boolean(issuedDoorOtp),
+              },
             });
             return respond(200, {
               booking: updated,
-              dispatchStatus: 'SEARCHING_STUB_RECORDED',
+              doorOtpPreview: issuedDoorOtp?.code,
+              dispatchStatus: deps.onBookingRequested
+                ? 'ADMIN_REVIEW_HOLD_10S'
+                : 'SEARCHING_STUB_RECORDED',
               message: msg(
                 caller.lang,
-                'Looking for a verified helper nearby.',
-                'आस-पास के सत्यापित सहयोगी की खोज हो रही है।',
+                'Sent to admin review (10s), then nearest available helper will be notified.',
+                'एडमिन समीक्षा (10 सेकंड) के लिए भेजा गया, फिर सबसे नज़दीकी सहयोगी को भेजा जाएगा।',
               ),
             });
           } catch (err) {

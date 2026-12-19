@@ -34,6 +34,34 @@ export interface DispatchConfig {
   noOnTheWayDeadlineMinutes: number;
   shareTokenExpiryHours: number;
   alertFallbackChannel: 'sns_sms' | 'sns_email' | 'none';
+  adminApprovalHoldSeconds?: number;
+  perVolunteerWaitSeconds?: number;
+  maxDispatchMinutes?: number;
+  adminEscalationEmail?: string;
+}
+
+export type SequentialDispatchStage =
+  | 'ADMIN_HOLD'
+  | 'OFFERING_VOLUNTEER'
+  | 'ACCEPTED'
+  | 'ESCALATED_NO_VOLUNTEER'
+  | 'CANCELLED';
+
+export interface SequentialDispatchState {
+  bookingId: string;
+  stage: SequentialDispatchStage;
+  startedAtIso: string;
+  adminHoldEndsAtIso: string;
+  dispatchDeadlineIso: string;
+  currentOfferVolunteerId: string | null;
+  currentOfferVolunteerName?: string;
+  currentOfferDistanceKm?: number;
+  currentOfferExpiresAtIso: string | null;
+  triedVolunteerIds: string[];
+  approvedByAdminId?: string;
+  escalationEmailSentTo?: string;
+  escalationEmailSentAtIso?: string;
+  updatedAtIso: string;
 }
 
 export interface VolunteerAntiAbuseStats {

@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -103,5 +104,49 @@ describe('Authentication Flow & Stay Logged In', () => {
     expect(
       await screen.findByText(/Your session has expired or was signed out/i),
     ).toBeInTheDocument();
+  });
+
+  it('exchanges single-use OAuth code only once under React StrictMode and navigates to /welcome', async () => {
+    let callbackCalls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/auth/session')) {
+          return new Response(JSON.stringify({ authenticated: false, user: null }), { status: 200 });
+        }
+        if (url.endsWith('/auth/callback')) {
+          callbackCalls += 1;
+          if (callbackCalls > 1) {
+            return new Response(JSON.stringify({ errorCode: 'INVALID_GRANT' }), { status: 400 });
+          }
+          return new Response(
+            JSON.stringify({
+              authenticated: true,
+              expiresAtEpochSec: Math.floor(Date.now() / 1000) + 3600,
+              user: {
+                sub: 'google-strict-1',
+                name: 'Ankit Kumar',
+                groups: [],
+                authMethod: 'google',
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response('{}', { status: 200 });
+      }),
+    );
+
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/auth/callback?code=strict-once-code&state=strict-state']}>
+          <AppShell />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+
+    expect(await screen.findByText(/Namaste, Ankit Kumar/i)).toBeInTheDocument();
+    expect(callbackCalls).toBe(1);
   });
 });
