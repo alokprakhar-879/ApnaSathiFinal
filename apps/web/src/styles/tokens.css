@@ -1,39 +1,58 @@
 :root {
-  /* Elder-friendly calm, warm, high-contrast palette */
-  --color-bg: #FAF6F0;
-  --color-bg-subtle: #F3ECE2;
+  /* Apno Saath — calm emerald-teal, warm cream, amber-gold & high-contrast palette */
+  --color-bg: #F6F2EA;
+  --color-bg-subtle: #EDE7DB;
   --color-surface: #FFFFFF;
-  --color-surface-soft: #FBF9F6;
-  --color-text: #14272E;
-  --color-text-muted: #425962;
-  --color-primary: #0F4C5C;
-  --color-primary-hover: #0B3A47;
-  --color-primary-soft: #E6F0F2;
+  --color-surface-soft: #FBF9F5;
+  --color-text: #112420;
+  --color-text-muted: #4A5F59;
+
+  /* Core brand colors matching reference UI */
+  --color-primary: #0B4F44;
+  --color-primary-deep: #073830;
+  --color-primary-hover: #083C34;
+  --color-primary-soft: #E3F0EC;
   --color-primary-text: #FFFFFF;
-  --color-action: #A64B00;
-  --color-action-hover: #873C00;
+
+  --color-action: #C25900;
+  --color-action-hover: #9E4700;
   --color-action-text: #FFFFFF;
-  --color-highlight: #FDF1E3;
-  --color-highlight-strong: #FBE4C8;
-  --color-success: #166534;
-  --color-success-bg: #EAF6EE;
+
+  --color-amber: #F4B942;
+  --color-amber-hover: #E5A62B;
+  --color-amber-ink: #112420;
+
+  --color-highlight: #FDF3DF;
+  --color-highlight-strong: #FBE4BD;
+
+  /* Soft pastel service tiles */
+  --color-pastel-pink: #FDEAEA;
+  --color-pastel-blue: #E6F1FC;
+  --color-pastel-lavender: #F1EBFE;
+  --color-pastel-mint: #E4F5EC;
+
+  /* Semantic status */
+  --color-success: #0E6B47;
+  --color-success-bg: #E3F4EC;
   --color-warning: #8A5A00;
-  --color-warning-bg: #FEF6E2;
-  --color-error: #B3261E;
-  --color-error-bg: #FDEEEC;
-  --color-border: #D5DFE3;
-  --color-border-strong: #94AAB2;
-  --color-focus: #0F4C5C;
+  --color-warning-bg: #FDF2D6;
+  --color-error: #C00000;
+  --color-error-dark: #9B0000;
+  --color-error-bg: #FDECEC;
+
+  --color-border: #D6DFDC;
+  --color-border-strong: #92A8A1;
+  --color-focus: #0B4F44;
 
   /* Typography */
   --font-sans: 'Atkinson Hyperlegible', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --font-size-base: 18px;
   --font-size-min: 16px;
-  --font-size-lg: 1.18rem;
-  --font-size-h1: clamp(2rem, 3.6vw, 3rem); /* 32px - 48px */
-  --font-size-h2: clamp(1.6rem, 2.5vw, 2.25rem); /* ~29px - 40px */
-  --font-size-h3: 1.28rem;
-  --line-height-base: 1.6;
+  --font-size-lg: 1.15rem;
+  --font-size-h1: clamp(1.9rem, 3.2vw, 2.75rem);
+  --font-size-h2: clamp(1.45rem, 2.2vw, 2rem);
+  --font-size-h3: 1.22rem;
+  --line-height-base: 1.55;
 
   /* Spacing & Targets */
   --radius-sm: 10px;
@@ -48,29 +67,29 @@
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2rem;
-  --space-6: 3.25rem;
-  --space-7: 4.75rem;
+  --space-6: 2.75rem;
+  --space-7: 4rem;
 
-  /* Refined Layered Elevation */
-  --shadow-xs: 0 1px 2px rgba(20, 39, 46, 0.05);
-  --shadow-card: 0 1px 3px rgba(20, 39, 46, 0.05), 0 8px 24px -8px rgba(20, 39, 46, 0.09);
-  --shadow-card-hover: 0 2px 6px rgba(20, 39, 46, 0.07), 0 16px 36px -12px rgba(15, 76, 92, 0.16);
-  --shadow-elevated: 0 18px 48px -12px rgba(20, 39, 46, 0.22), 0 4px 12px rgba(20, 39, 46, 0.08);
-  --shadow-btn-action: 0 4px 14px -2px rgba(166, 75, 0, 0.34);
-  --shadow-btn-primary: 0 4px 14px -2px rgba(15, 76, 92, 0.28);
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(17, 36, 32, 0.05);
+  --shadow-card: 0 1px 3px rgba(17, 36, 32, 0.04), 0 8px 22px -10px rgba(17, 36, 32, 0.1);
+  --shadow-card-hover: 0 2px 6px rgba(17, 36, 32, 0.06), 0 16px 32px -12px rgba(11, 79, 68, 0.16);
+  --shadow-elevated: 0 18px 44px -14px rgba(17, 36, 32, 0.2), 0 4px 12px rgba(17, 36, 32, 0.07);
+  --shadow-btn-action: 0 4px 14px -2px rgba(194, 89, 0, 0.3);
+  --shadow-btn-primary: 0 4px 14px -2px rgba(11, 79, 68, 0.28);
 }
 
 html[data-large-text='true'],
 html[data-text-scale='large'] {
   --font-size-base: 20px;
-  --font-size-h1: clamp(2.1rem, 3.6vw, 2.8rem);
-  --font-size-h2: clamp(1.7rem, 2.5vw, 2.25rem);
+  --font-size-h1: clamp(2.05rem, 3.3vw, 2.8rem);
+  --font-size-h2: clamp(1.6rem, 2.3vw, 2.15rem);
 }
 
 html[data-text-scale='xlarge'] {
   --font-size-base: 22px;
-  --font-size-h1: clamp(2.15rem, 3.8vw, 2.85rem);
-  --font-size-h2: clamp(1.78rem, 2.8vw, 2.35rem);
+  --font-size-h1: clamp(2.1rem, 3.5vw, 2.85rem);
+  --font-size-h2: clamp(1.7rem, 2.5vw, 2.25rem);
 }
 
 html[data-high-contrast='true'] {
@@ -79,13 +98,15 @@ html[data-high-contrast='true'] {
   --color-surface: #FFFFFF;
   --color-surface-soft: #FFFFFF;
   --color-text: #000000;
-  --color-text-muted: #14272E;
-  --color-primary: #062D38;
-  --color-primary-soft: #E0ECEF;
-  --color-action: #7A3200;
+  --color-text-muted: #112420;
+  --color-primary: #062D26;
+  --color-primary-deep: #000000;
+  --color-primary-soft: #E0ECE9;
+  --color-action: #823900;
+  --color-amber: #F4B942;
   --color-highlight: #F7D8B6;
   --color-highlight-strong: #F2C99A;
-  --color-border: #14272E;
+  --color-border: #112420;
   --color-border-strong: #000000;
   --color-focus: #000000;
   --shadow-card: none;
