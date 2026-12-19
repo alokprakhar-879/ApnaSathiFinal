@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import {
   createDevSeedElders,
   createDevSeedVolunteers,
@@ -61,7 +63,19 @@ function cleanEnv(val?: string): string {
   return (val ?? '').trim().replace(/^["']|["']$/g, '');
 }
 
-const port = Number(process.env.AUTH_DEV_PORT ?? 3001);
+const port = Number(process.env.PORT ?? process.env.AUTH_DEV_PORT ?? 3001);
+const renderExternalUrl = cleanEnv(process.env.RENDER_EXTERNAL_URL).replace(/\/$/, '');
+const allowedOrigins = Array.from(
+  new Set([
+    'http://localhost:5173',
+    `http://localhost:${port}`,
+    ...(renderExternalUrl ? [renderExternalUrl] : []),
+    ...cleanEnv(process.env.ALLOWED_ORIGINS)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ]),
+);
 const secret = cleanEnv(process.env.OTP_HMAC_DEV_SECRET) || 'local-dev-secret-minimum-32-characters!!';
 const cognitoDomain = cleanEnv(process.env.COGNITO_DOMAIN);
 const cognitoClientId = cleanEnv(process.env.COGNITO_CLIENT_ID);
@@ -73,6 +87,7 @@ const useDirectGoogle =
     !cognitoClientId ||
     cognitoClientId.includes('REPLACE')) &&
   Boolean(googleClientId && !googleClientId.includes('REPLACE'));
+const webDistDir = path.resolve(process.cwd(), 'apps/web/dist');
 
 const rateLimiter = new DynamoRateLimiter(new LocalRateDb(), 'local-rate-limits');
 const repo = new InMemorySaathiRepository();
@@ -170,9 +185,13 @@ const authHandler = createAuthHandler({
     googleClientSecretConfigured: Boolean(
       googleClientSecret && !googleClientSecret.includes('REPLACE'),
     ),
-    redirectUri: process.env.REDIRECT_URI ?? 'http://localhost:5173/auth/callback',
-    allowedOrigins: ['http://localhost:5173'],
-    secureCookies: process.env.COOKIE_SECURE === 'true',
+    redirectUri:
+      cleanEnv(process.env.REDIRECT_URI) ||
+      (renderExternalUrl
+        ? `${renderExternalUrl}/auth/callback`
+        : 'http://localhost:5173/auth/callback'),
+    allowedOrigins,
+    secureCookies: cleanEnv(process.env.COOKIE_SECURE) === 'true' || Boolean(process.env.RENDER),
     rateLimitTableName: 'local-rate-limits',
     auditTableName: 'local-auth-audit',
   },
@@ -235,7 +254,7 @@ const authHandler = createAuthHandler({
 const bookingHandler = createBookingHandler({
   config: {
     env: 'dev',
-    allowedOrigins: ['http://localhost:5173'],
+    allowedOrigins,
     enableBedrockHindiParser: process.env.ENABLE_BEDROCK_HINDI_PARSER === 'true',
     bedrockModelId: process.env.BEDROCK_MODEL_ID ?? 'anthropic.claude-3-haiku-20240307-v1:0',
   },
@@ -279,7 +298,7 @@ const bookingHandler = createBookingHandler({
 });
 
 const volunteerHandler = createVolunteerHandler({
-  allowedOrigins: ['http://localhost:5173'],
+  allowedOrigins,
   store: dispatchStore,
   repo,
   rateLimiter,
@@ -287,7 +306,7 @@ const volunteerHandler = createVolunteerHandler({
 });
 
 const dispatchHandler = createDispatchHttpHandler({
-  allowedOrigins: ['http://localhost:5173'],
+  allowedOrigins,
   store: dispatchStore,
   repo,
   rateLimiter,
@@ -297,7 +316,7 @@ const dispatchHandler = createDispatchHttpHandler({
 });
 
 const visitHandler = createVisitHandler({
-  allowedOrigins: ['http://localhost:5173'],
+  allowedOrigins,
   repo,
   dispatchStore,
   visitStore,
@@ -313,7 +332,7 @@ const visitHandler = createVisitHandler({
 });
 
 const adminHandler = createAdminHandler({
-  allowedOrigins: ['http://localhost:5173'],
+  allowedOrigins,
   repo,
   dispatchStore,
   visitStore,
@@ -328,7 +347,7 @@ const adminHandler = createAdminHandler({
 });
 
 const privacyHandler = createPrivacyAndKycHandler({
-  allowedOrigins: ['http://localhost:5173'],
+  allowedOrigins,
   repo,
   dispatchStore,
   visitStore,
@@ -343,6 +362,36 @@ const privacyHandler = createPrivacyAndKycHandler({
   resolveCallerUser: resolveDevUser,
 });
 
+const STATIC_MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+function tryServeWebStatic(pathname: string, res: http.ServerResponse): boolean {
+  if (!fs.existsSync(webDistDir)) return false;
+  const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const candidate = path.resolve(webDistDir, rel);
+  if (candidate.startsWith(webDistDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    const ext = path.extname(candidate).toLowerCase();
+    res.writeHead(200, { 'Content-Type': STATIC_MIME_TYPES[ext] ?? 'application/octet-stream' });
+    fs.createReadStream(candidate).pipe(res);
+    return true;
+  }
+  const indexHtml = path.join(webDistDir, 'index.html');
+  if (fs.existsSync(indexHtml)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    fs.createReadStream(indexHtml).pipe(res);
+    return true;
+  }
+  return false;
+}
+
 const server = http.createServer(async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(Buffer.from(chunk));
@@ -350,14 +399,22 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
 
   if (req.method === 'OPTIONS') {
+    const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+    const allowOrigin = allowedOrigins.includes(reqOrigin) ? reqOrigin : allowedOrigins[0]!;
     res.writeHead(204, {
-      'Access-Control-Allow-Origin': 'http://localhost:5173',
+      'Access-Control-Allow-Origin': allowOrigin,
       'Access-Control-Allow-Credentials': 'true',
       'Access-Control-Allow-Headers': 'Content-Type, X-Demo-User',
-      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
     });
     res.end();
     return;
+  }
+
+  if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api')) {
+    if (tryServeWebStatic(url.pathname, res)) {
+      return;
+    }
   }
 
   const queryStringParameters: Record<string, string> = {};

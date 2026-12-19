@@ -5,10 +5,13 @@
   "description": "Saathi (Apno Saath) - Verified local volunteer companion platform for elders",
   "packageManager": "pnpm@10.0.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.0.0 <24.0.0"
   },
   "scripts": {
+    "ensure:deps": "node -e \"const fs=require('fs'),cp=require('child_process');if(!fs.existsSync('packages/shared/node_modules/zod')){const env={...process.env,NODE_ENV:'development',CI:'true'};cp.execSync('pnpm install --frozen-lockfile --prod=false',{stdio:'inherit',env});}\"",
+    "prebuild": "npm run ensure:deps",
     "dev": "pnpm --filter @saathi/web dev",
+    "start": "node services/dist/devServer.js",
     "build": "pnpm -r --workspace-concurrency=1 build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

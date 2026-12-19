@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: saathi-app
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm -r --workspace-concurrency=1 build
+    startCommand: node services/dist/devServer.js
+    healthCheckPath: /api/auth/session
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SAATHI_ENV
+        value: dev
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOW_DEV_OTP_PREVIEW
+        value: "true"
