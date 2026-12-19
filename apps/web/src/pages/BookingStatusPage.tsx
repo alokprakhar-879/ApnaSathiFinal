@@ -19,6 +19,7 @@ import {
   type BookingLiveStatusView,
   type BookingStepId,
   type ChatMessageRecord,
+  type SequentialDispatchState,
 } from '@saathi/shared';
 import {
   confirmCashPayment,
@@ -65,6 +66,7 @@ export function BookingStatusPage({ sharedMode = false }: { sharedMode?: boolean
   const locale = i18n.language === 'hi' ? 'hi' : 'en';
 
   const [view, setView] = useState<BookingLiveStatusView | null>(null);
+  const [dispatchState, setDispatchState] = useState<SequentialDispatchState | null>(null);
   const [details, setDetails] = useState<VisitDetailsPayload | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessageRecord[]>([]);
   const [chatText, setChatText] = useState('');
@@ -96,6 +98,9 @@ export function BookingStatusPage({ sharedMode = false }: { sharedMode?: boolean
         getVisitChat(params.id),
       ]);
       if (liveRes.ok && liveRes.data.statusView) setView(liveRes.data.statusView);
+      if (liveRes.ok && 'dispatchState' in liveRes.data) {
+        setDispatchState(liveRes.data.dispatchState ?? null);
+      }
       if (detRes.ok && detRes.data?.booking) setDetails(detRes.data);
       if (chatRes.ok && chatRes.data.messages) setChatMessages(chatRes.data.messages);
     }
@@ -180,6 +185,26 @@ export function BookingStatusPage({ sharedMode = false }: { sharedMode?: boolean
         <StatusStepper
           currentStep={mapStatusToStep(effectiveStatus as BookingLiveStatusView['status'])}
         />
+
+        {/* Unique 4-digit booking verification code generated at booking time */}
+        {!sharedMode &&
+        details?.doorOtpForFamily &&
+        (effectiveStatus === 'SEARCHING' ||
+          effectiveStatus === 'ACCEPTED' ||
+          effectiveStatus === 'ON_THE_WAY') ? (
+          <Card highlight>
+            <h2 style={{ marginBottom: '0.35rem' }}>{t('liveStatus.bookingDoorCodeTitle')}</h2>
+            <p style={{ color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
+              {t('liveStatus.bookingDoorCodeBody')}
+            </p>
+            <OtpInput
+              value={details.doorOtpForFamily.code}
+              onChange={() => {}}
+              readOnly
+              groupLabel={t('liveStatus.bookingDoorCodeTitle')}
+            />
+          </Card>
+        ) : null}
 
         {/* Door handover screen when ARRIVED */}
         {!sharedMode && effectiveStatus === 'ARRIVED' ? (
@@ -268,10 +293,17 @@ export function BookingStatusPage({ sharedMode = false }: { sharedMode?: boolean
             <Search size={42} color="#0F4C5C" aria-hidden="true" style={{ marginBottom: '0.75rem' }} />
             <h2>{t('liveStatus.searchingHeading')}</h2>
             <p style={{ color: 'var(--color-text-muted)', marginBottom: 0 }}>
-              {t('liveStatus.searchingRadius', {
-                round: view?.searchRound ?? 1,
-                radius: view?.searchRadiusKm ?? 3,
-              })}
+              {dispatchState?.stage === 'ADMIN_HOLD'
+                ? t('liveStatus.adminHoldNote')
+                : dispatchState?.stage === 'OFFERING_VOLUNTEER' && dispatchState.currentOfferVolunteerName
+                  ? t('liveStatus.offeringNearestNote', {
+                      name: dispatchState.currentOfferVolunteerName,
+                      distance: dispatchState.currentOfferDistanceKm ?? 0,
+                    })
+                  : t('liveStatus.searchingRadius', {
+                      round: view?.searchRound ?? 1,
+                      radius: view?.searchRadiusKm ?? 3,
+                    })}
             </p>
           </Card>
         )}

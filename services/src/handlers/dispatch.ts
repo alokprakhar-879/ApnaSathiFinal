@@ -17,6 +17,7 @@ import {
 } from '../lib/realtimePublisher.js';
 import { jsonResponse } from '../lib/response.js';
 import type { SaathiDataRepository } from '../lib/saathiRepository.js';
+import type { SequentialDispatchOrchestrator } from '../lib/sequentialDispatch.js';
 
 export interface DispatchEngineDeps {
   allowedOrigins: string[];
@@ -24,6 +25,7 @@ export interface DispatchEngineDeps {
   repo: SaathiDataRepository;
   rateLimiter: DynamoRateLimiter;
   publisher: RealtimePublisher;
+  sequentialDispatch?: SequentialDispatchOrchestrator;
   config?: DispatchConfig;
   resolveCallerUser: (event: APIGatewayProxyEvent) => { userId: string; lang: 'en' | 'hi' } | null;
   nowMs?: () => number;
@@ -267,7 +269,8 @@ export function createDispatchHttpHandler(deps: DispatchEngineDeps) {
         return respond(403, { errorCode: 'FORBIDDEN' });
       }
       const view = await deps.store.buildLiveStatusView(bookingId, now);
-      return respond(200, { statusView: view });
+      const dispatchState = deps.sequentialDispatch?.getState(bookingId) ?? null;
+      return respond(200, { statusView: view, dispatchState });
     }
 
     // POST /bookings/{id}/share -> creates read-only family status token
@@ -343,6 +346,7 @@ export function createDispatchHttpHandler(deps: DispatchEngineDeps) {
 
       // Only fan-out events on the first successful acceptance (safe on idempotent replay)
       if (!outcome.idempotentReplay) {
+        deps.sequentialDispatch?.handleVolunteerAccepted(bookingId, volunteer.volunteerId);
         const losers = await deps.store.markRequestTakenForOthers(bookingId, volunteer.volunteerId);
 
         await Promise.all(
@@ -395,6 +399,7 @@ export function createDispatchHttpHandler(deps: DispatchEngineDeps) {
       const body = event.body ? JSON.parse(event.body) : {};
       DeclineBookingSchema.safeParse(body);
       await deps.store.recordVolunteerDecline(volunteer.volunteerId, bookingId);
+      await deps.sequentialDispatch?.handleVolunteerDecline(bookingId, volunteer.volunteerId);
       return respond(200, { declined: true });
     }
 

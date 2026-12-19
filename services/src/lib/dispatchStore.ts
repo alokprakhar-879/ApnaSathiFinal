@@ -60,6 +60,7 @@ export interface DispatchStore {
 
   // Incoming request inbox (for polling fallback & audit)
   putIncomingRequest(volunteerId: string, card: IncomingRequestCard): Promise<void>;
+  removeIncomingRequest(volunteerId: string, bookingId: string): Promise<void>;
   listIncomingRequests(volunteerId: string, nowMs: number): Promise<IncomingRequestCard[]>;
   markRequestTakenForOthers(bookingId: string, acceptedVolunteerId: string): Promise<string[]>;
   recordVolunteerDecline(volunteerId: string, bookingId: string): Promise<void>;
@@ -192,6 +193,13 @@ export class InMemoryDispatchStore implements DispatchStore {
       this.incomingByVol.set(volunteerId, map);
     }
     map.set(card.bookingId, { ...card });
+  }
+
+  async removeIncomingRequest(volunteerId: string, bookingId: string): Promise<void> {
+    const map = this.incomingByVol.get(volunteerId);
+    if (map) {
+      map.delete(bookingId);
+    }
   }
 
   async listIncomingRequests(volunteerId: string, nowMs: number): Promise<IncomingRequestCard[]> {

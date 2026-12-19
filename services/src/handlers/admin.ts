@@ -16,6 +16,7 @@ import type { DispatchStore } from '../lib/dispatchStore.js';
 import type { DynamoRateLimiter } from '../lib/rateLimiter.js';
 import { jsonResponse } from '../lib/response.js';
 import type { InMemorySaathiRepository } from '../lib/saathiRepository.js';
+import type { SequentialDispatchOrchestrator } from '../lib/sequentialDispatch.js';
 import type { InMemoryVisitStore } from '../lib/visitStore.js';
 
 export interface AdminCaller {
@@ -32,6 +33,7 @@ export interface AdminHandlerDeps {
   visitStore: InMemoryVisitStore;
   adminStore: AdminPrivacyStoreRef;
   rateLimiter: DynamoRateLimiter;
+  sequentialDispatch?: SequentialDispatchOrchestrator;
   presignReadKycUrl?: (s3Key: string) => Promise<string>;
   resolveAdminCaller: (event: APIGatewayProxyEvent) => AdminCaller | null;
   nowMs?: () => number;
@@ -203,7 +205,7 @@ export function createAdminHandler(deps: AdminHandlerDeps) {
       return respond(200, { volunteer: updatedVol });
     }
 
-    // 5. Live bookings map & alerts
+    // 5. Live bookings map, pending admin approval queue & sequential dispatch state
     if (method === 'GET' && path === '/admin/bookings/live') {
       const allBookings: BookingRecord[] = Array.from(deps.repo.bookings.values()).sort((a, b) =>
         b.createdAtIso.localeCompare(a.createdAtIso),
@@ -211,7 +213,84 @@ export function createAdminHandler(deps: AdminHandlerDeps) {
       const alerts = allBookings.filter(
         (b) => b.status === 'SEARCHING' || b.status === 'NO_VOLUNTEER_FOUND',
       );
-      return respond(200, { bookings: allBookings, alerts });
+      const dispatchStates = deps.sequentialDispatch?.listAllStates() ?? [];
+      return respond(200, { bookings: allBookings, alerts, dispatchStates });
+    }
+
+    // 5b. Pending admin-review bookings (10-second manual approval hold)
+    if (method === 'GET' && path === '/admin/bookings/pending') {
+      const pendingStates = deps.sequentialDispatch?.listPendingAdminBookings() ?? [];
+      const pendingBookings = pendingStates
+        .map((st) => ({
+          booking: deps.repo.bookings.get(st.bookingId) ?? null,
+          dispatchState: st,
+        }))
+        .filter((item) => item.booking !== null);
+      return respond(200, { pendingBookings });
+    }
+
+    // 5c. Admin approve booking (optional volunteerId = manual assignment; empty = start nearest-volunteer search immediately)
+    const approveBookingMatch = path.match(/^\/admin\/bookings\/([^/]+)\/approve$/);
+    if (method === 'POST' && approveBookingMatch) {
+      const bookingId = decodeURIComponent(approveBookingMatch[1]!);
+      const body = event.body ? (JSON.parse(event.body) as { volunteerId?: string }) : {};
+
+      if (deps.sequentialDispatch) {
+        const result = await deps.sequentialDispatch.adminApprove({
+          bookingId,
+          adminUserId: caller.userId,
+          volunteerId: body.volunteerId,
+        });
+        if (!result.ok) {
+          const code = result.errorCode === 'BOOKING_NOT_FOUND' ? 404 : 409;
+          return respond(code, result);
+        }
+        const booking = await deps.repo.getBookingById(bookingId);
+        return respond(200, {
+          approved: true,
+          mode: result.mode,
+          booking,
+          dispatchState: result.state,
+        });
+      }
+
+      const booking = await deps.repo.getBookingById(bookingId);
+      if (!booking) return respond(404, { errorCode: 'BOOKING_NOT_FOUND' });
+      if (body.volunteerId) {
+        const acc = await deps.dispatchStore.acceptBookingFirstWins({
+          bookingId,
+          volunteerId: body.volunteerId,
+          expectedVersion: booking.version,
+          nowIso,
+        });
+        if (acc.status !== 'ACCEPTED') {
+          return respond(409, { errorCode: acc.status, message: acc.reason });
+        }
+        return respond(200, { approved: true, mode: 'MANUAL_ASSIGNED', booking: acc.booking });
+      }
+      return respond(200, { approved: true, mode: 'AUTO_DISPATCH_STARTED', booking });
+    }
+
+    // 5d. Admin reject booking
+    const rejectBookingMatch = path.match(/^\/admin\/bookings\/([^/]+)\/reject$/);
+    if (method === 'POST' && rejectBookingMatch) {
+      const bookingId = decodeURIComponent(rejectBookingMatch[1]!);
+      const body = event.body ? (JSON.parse(event.body) as { reason?: string }) : {};
+      const reason = body.reason?.trim() || 'Rejected by admin';
+
+      if (deps.sequentialDispatch) {
+        const result = await deps.sequentialDispatch.adminReject({
+          bookingId,
+          adminUserId: caller.userId,
+          reason,
+        });
+        if (!result.ok) {
+          const code = result.errorCode === 'BOOKING_NOT_FOUND' ? 404 : 409;
+          return respond(code, result);
+        }
+        return respond(200, { rejected: true, dispatchState: result.state });
+      }
+      return respond(404, { errorCode: 'DISPATCH_ORCHESTRATOR_UNAVAILABLE' });
     }
 
     // 6. Reports, bill disputes & door flags queue

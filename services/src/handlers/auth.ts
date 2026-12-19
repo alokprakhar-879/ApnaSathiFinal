@@ -35,6 +35,8 @@ export interface AuthConfig {
   cognitoDomain: string;
   cognitoClientId: string;
   cognitoUserPoolId: string;
+  googleClientId?: string;
+  googleClientSecretConfigured?: boolean;
   redirectUri: string;
   allowedOrigins: string[];
   secureCookies: boolean;
@@ -42,6 +44,22 @@ export interface AuthConfig {
   auditTableName: string;
   otpSecretArn?: string;
   otpDevSecret?: string;
+}
+
+function hasRealConfig(value?: string): boolean {
+  return Boolean(value && value.trim().length > 0 && !value.includes('REPLACE'));
+}
+
+function isDirectGoogleDevMode(config: AuthConfig): boolean {
+  return (
+    config.env === 'dev' &&
+    (!hasRealConfig(config.cognitoDomain) || !hasRealConfig(config.cognitoClientId)) &&
+    hasRealConfig(config.googleClientId)
+  );
+}
+
+function getOAuthClientId(config: AuthConfig): string {
+  return isDirectGoogleDevMode(config) ? config.googleClientId! : config.cognitoClientId;
 }
 
 export interface CognitoTokenResponse {
@@ -212,18 +230,49 @@ export function createAuthHandler(deps: AuthDependencies) {
           signingSecret,
         );
 
-        const params = new URLSearchParams({
-          client_id: deps.config.cognitoClientId,
-          response_type: 'code',
-          scope: 'openid email profile',
-          redirect_uri: deps.config.redirectUri,
-          state,
-          code_challenge: codeChallenge,
-          code_challenge_method: 'S256',
-          identity_provider: 'Google',
-        });
-
-        const url = `${deps.config.cognitoDomain.replace(/\/$/, '')}/oauth2/authorize?${params.toString()}`;
+        let url: string;
+        if (isDirectGoogleDevMode(deps.config)) {
+          if (deps.config.googleClientSecretConfigured === false) {
+            return respond(400, {
+              errorCode: 'GOOGLE_SECRET_MISSING',
+              message:
+                'Add GOOGLE_CLIENT_SECRET in .env (from Google Cloud Console -> OAuth 2.0 Web Client) and add http://localhost:5173/auth/callback as an Authorized redirect URI.',
+            });
+          }
+          const params = new URLSearchParams({
+            client_id: deps.config.googleClientId!,
+            redirect_uri: deps.config.redirectUri,
+            response_type: 'code',
+            scope: 'openid email profile',
+            state,
+            code_challenge: codeChallenge,
+            code_challenge_method: 'S256',
+            access_type: 'offline',
+            prompt: 'consent select_account',
+          });
+          url = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+        } else {
+          if (
+            !hasRealConfig(deps.config.cognitoDomain) ||
+            !hasRealConfig(deps.config.cognitoClientId)
+          ) {
+            return respond(400, {
+              errorCode: 'AUTH_NOT_CONFIGURED',
+              message: 'Configure Amazon Cognito or Google OAuth credentials in .env.',
+            });
+          }
+          const params = new URLSearchParams({
+            client_id: deps.config.cognitoClientId,
+            response_type: 'code',
+            scope: 'openid email profile',
+            redirect_uri: deps.config.redirectUri,
+            state,
+            code_challenge: codeChallenge,
+            code_challenge_method: 'S256',
+            identity_provider: 'Google',
+          });
+          url = `${deps.config.cognitoDomain.replace(/\/$/, '')}/oauth2/authorize?${params.toString()}`;
+        }
         const pkceCookie = serializeCookie('saathi_pkce', pkceToken, {
           maxAgeSeconds: 600,
           httpOnly: true,
@@ -270,7 +319,7 @@ export function createAuthHandler(deps: AuthDependencies) {
 
         const tokens = await deps.exchangeToken({
           grant_type: 'authorization_code',
-          client_id: deps.config.cognitoClientId,
+          client_id: getOAuthClientId(deps.config),
           code: body.code,
           redirect_uri: pkce.redirectUri,
           code_verifier: pkce.codeVerifier,
@@ -359,7 +408,7 @@ export function createAuthHandler(deps: AuthDependencies) {
         try {
           const refreshed = await deps.exchangeToken({
             grant_type: 'refresh_token',
-            client_id: deps.config.cognitoClientId,
+            client_id: getOAuthClientId(deps.config),
             refresh_token: refreshToken,
           });
           const decoded = userFromIdToken(refreshed.id_token, meta);
@@ -410,7 +459,7 @@ export function createAuthHandler(deps: AuthDependencies) {
         try {
           const refreshed = await deps.exchangeToken({
             grant_type: 'refresh_token',
-            client_id: deps.config.cognitoClientId,
+            client_id: getOAuthClientId(deps.config),
             refresh_token: refreshToken,
           });
           const metaRaw = cookies[AUTH_COOKIE_NAMES.sessionMeta];

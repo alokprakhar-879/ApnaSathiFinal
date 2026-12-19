@@ -33,8 +33,11 @@ export function LoginPage() {
         return;
       }
       window.location.assign(res.url);
-    } catch {
-      setErrorMsg(t('auth.callbackError'));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMsg(
+        msg && msg !== 'Failed to start sign-in' ? msg : t('auth.callbackError'),
+      );
     } finally {
       setBusy(false);
     }

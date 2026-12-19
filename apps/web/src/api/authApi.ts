@@ -17,28 +17,44 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<{ status: 
 }
 
 export async function fetchGoogleLoginUrl(): Promise<{ url: string; retryAfterSeconds?: number }> {
-  const { status, data } = await apiFetch<{ url?: string; retryAfterSeconds?: number }>(
-    '/auth/login-url',
-    { method: 'GET' },
-  );
+  const { status, data } = await apiFetch<{
+    url?: string;
+    retryAfterSeconds?: number;
+    message?: string;
+  }>('/auth/login-url', { method: 'GET' });
   if (status === 429) {
     return { url: '', retryAfterSeconds: data.retryAfterSeconds ?? 300 };
   }
   if (status >= 400 || !data.url) {
-    throw new Error('Failed to start sign-in');
+    throw new Error(data.message ?? 'Failed to start sign-in');
   }
   return { url: data.url };
 }
 
+const inFlightAuthExchanges = new Map<string, Promise<SessionState>>();
+
 export async function exchangeAuthCode(code: string, state: string): Promise<SessionState> {
-  const { status, data } = await apiFetch<SessionState>('/auth/callback', {
-    method: 'POST',
-    body: JSON.stringify({ code, state }),
-  });
-  if (status >= 400 || !data.authenticated) {
-    throw new Error('Callback failed');
+  const key = `${state}:${code}`;
+  const existing = inFlightAuthExchanges.get(key);
+  if (existing) {
+    return existing;
   }
-  return data;
+
+  const req = (async () => {
+    const { status, data } = await apiFetch<SessionState>('/auth/callback', {
+      method: 'POST',
+      body: JSON.stringify({ code, state }),
+    });
+    if (status >= 400 || !data.authenticated) {
+      throw new Error('Callback failed');
+    }
+    return data;
+  })().finally(() => {
+    inFlightAuthExchanges.delete(key);
+  });
+
+  inFlightAuthExchanges.set(key, req);
+  return req;
 }
 
 export async function fetchSession(): Promise<SessionState> {

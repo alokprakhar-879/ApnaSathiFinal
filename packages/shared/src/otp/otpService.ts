@@ -30,6 +30,7 @@ export interface IssueOtpParams {
   purpose: OtpPurpose;
   actorId?: string;
   ipAddress?: string;
+  ttlMs?: number;
 }
 
 export interface IssuedOtp {
@@ -91,7 +92,7 @@ export class OtpService {
     const salt = randomBytes(16).toString('hex');
     const secret = await this.getHmacSecret();
     const hmacHash = hashOtpCode(secret, otpId, salt, plainCode);
-    const expiresAtMs = now + OTP_POLICY.expiryMs;
+    const expiresAtMs = now + (params.ttlMs ?? OTP_POLICY.expiryMs);
 
     const record: OtpRecord = {
       otpId,
