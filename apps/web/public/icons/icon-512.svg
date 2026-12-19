@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Saathi logo">
+  <rect width="512" height="512" rx="108" fill="#0F4C5C"/>
+  <circle cx="256" cy="186" r="64" fill="#FBE9D6"/>
+  <path d="M138 380c0-65.2 52.8-118 118-118s118 52.8 118 118" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round"/>
+  <circle cx="364" cy="148" r="36" fill="#A64B00"/>
+</svg>

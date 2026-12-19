@@ -1,0 +1,76 @@
+:root {
+  /* Elder-friendly calm, warm, high-contrast palette */
+  --color-bg: #FFFBF5;
+  --color-surface: #FFFFFF;
+  --color-text: #14272E;
+  --color-text-muted: #3F545C;
+  --color-primary: #0F4C5C;
+  --color-primary-hover: #0B3A47;
+  --color-primary-text: #FFFFFF;
+  --color-action: #A64B00;
+  --color-action-hover: #873C00;
+  --color-action-text: #FFFFFF;
+  --color-highlight: #FBE9D6;
+  --color-success: #1B6B3A;
+  --color-success-bg: #E7F5EC;
+  --color-warning: #8A5A00;
+  --color-warning-bg: #FDF4E0;
+  --color-error: #B3261E;
+  --color-error-bg: #FDECEA;
+  --color-border: #9FB3BA;
+  --color-focus: #0F4C5C;
+
+  /* Typography */
+  --font-sans: 'Atkinson Hyperlegible', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-size-base: 18px;
+  --font-size-min: 16px;
+  --font-size-lg: 1.2rem;
+  --font-size-h1: clamp(1.75rem, 3.2vw, 2.5rem); /* 28px - 40px */
+  --font-size-h2: clamp(1.55rem, 2.4vw, 2.1rem); /* ~28px - 38px */
+  --font-size-h3: 1.35rem;
+  --line-height-base: 1.6;
+
+  /* Spacing & Targets */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+  --btn-min-height: 56px;
+  --tap-min-size: 48px;
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-7: 4.5rem;
+
+  /* Elevation */
+  --shadow-card: 0 4px 18px rgba(20, 39, 46, 0.07);
+  --shadow-elevated: 0 12px 32px rgba(20, 39, 46, 0.12);
+}
+
+html[data-large-text='true'],
+html[data-text-scale='large'] {
+  --font-size-base: 20px;
+  --font-size-h1: clamp(1.95rem, 3.4vw, 2.6rem);
+  --font-size-h2: clamp(1.65rem, 2.5vw, 2.2rem);
+}
+
+html[data-text-scale='xlarge'] {
+  --font-size-base: 22px;
+  --font-size-h1: clamp(2.1rem, 3.8vw, 2.75rem);
+  --font-size-h2: clamp(1.75rem, 2.8vw, 2.35rem);
+}
+
+html[data-high-contrast='true'] {
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-text: #000000;
+  --color-text-muted: #14272E;
+  --color-primary: #062D38;
+  --color-action: #7A3200;
+  --color-highlight: #F7D8B6;
+  --color-border: #14272E;
+  --color-focus: #000000;
+}

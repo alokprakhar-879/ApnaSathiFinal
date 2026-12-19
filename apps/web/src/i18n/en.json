@@ -1,0 +1,532 @@
+{
+  "brand": {
+    "name": "Saathi",
+    "subtitle": "Apno Saath",
+    "tagline": "Trusted local companions for elders"
+  },
+  "a11y": {
+    "skipToMain": "Skip to main content",
+    "largerText": "Larger text",
+    "largerTextOn": "Larger text: On",
+    "largerTextOff": "Larger text: Off",
+    "languageLabel": "Switch language",
+    "close": "Close",
+    "otpDigit": "OTP digit {{index}} of 4"
+  },
+  "nav": {
+    "howItWorks": "How it works",
+    "services": "Services",
+    "becomeHelper": "Become a helper",
+    "requestHelp": "Request help",
+    "myBookings": "My bookings",
+    "signIn": "Sign in",
+    "myAccount": "My account",
+    "menuLabel": "Menu",
+    "menuTitle": "Menu & settings"
+  },
+  "menu": {
+    "language": "Language",
+    "textSize": "Text size",
+    "textNormal": "Normal",
+    "textLarge": "Large",
+    "textXLarge": "Extra large",
+    "textPreview": "Preview: This is how Saathi text looks.",
+    "highContrast": "High contrast",
+    "on": "On",
+    "off": "Off",
+    "help": "Help & privacy",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy"
+  },
+  "notices": {
+    "oneTimeTitle": "Important notice before you begin",
+    "oneTimeBody": "Saathi is not an emergency service. We help with planned errands, hospital visits, and companionship. For urgent medical or safety help, call 112 or 108.",
+    "ackButton": "I understand",
+    "bookingInline": "Saathi is not an emergency service. In an emergency, call 112."
+  },
+  "langPrompt": {
+    "title": "Choose your language",
+    "subtitle": "You can change this anytime later from the Menu."
+  },
+  "emergency": {
+    "notEmergencyNotice": "Saathi is not an emergency service.",
+    "linkLabel": "Emergency numbers",
+    "modalTitle": "Official Emergency Helplines (India)",
+    "modalBody": "Saathi is for planned errands, hospital visits, and daytime assistance. For urgent medical, police, or fire help, please call official government helplines directly:",
+    "callNow": "Call {{number}}",
+    "numbers": {
+      "national": {
+        "label": "National Emergency Helpline — 112",
+        "description": "Police, fire, and urgent assistance across India (24x7)."
+      },
+      "ambulance": {
+        "label": "Ambulance & Medical — 108",
+        "description": "Free government ambulance and medical transport."
+      },
+      "localHospital": {
+        "label": "Local Hospital Desk — 0612-2300088",
+        "description": "PMCH Patna emergency reception desk (configurable per town)."
+      }
+    }
+  },
+  "hero": {
+    "eyebrow": "Verified local help • Cash or UPI per booking",
+    "title": "Be there for them, even when you can't.",
+    "subtitle": "Book a verified neighbourly helper for your parents or yourself — for errands, hospital visits, or a full day of support. Nearby helpers receive your request and the first to accept takes the visit.",
+    "requestHelpCta": "Request help",
+    "helperCta": "I'm a helper",
+    "sampleCard": {
+      "heading": "Sample Visit Preview",
+      "helperName": "Ramesh Kulkarni",
+      "verifiedBadge": "ID & Police Verified",
+      "serviceLabel": "Hospital Visit • 3 hrs",
+      "progressTitle": "Live visit progress",
+      "estimateLabel": "Estimated visit cost",
+      "payNote": "Pay per booking only (Cash or UPI). No subscriptions."
+    }
+  },
+  "services": {
+    "sectionTitle": "How a Saathi can help",
+    "sectionSubtitle": "Clear, unhurried support for everyday needs. Starting prices shown upfront before you book.",
+    "fromPrice": "From {{price}}",
+    "selectedBadge": "Selected",
+    "selectCta": "Choose this help",
+    "errands": {
+      "title": "Errands",
+      "description": "Groceries, pharmacy pickup, bank passbook updates, bill payments, and nearby chores.",
+      "durationHint": "1 to 2 hours • Nearby"
+    },
+    "hospital": {
+      "title": "Hospital visit",
+      "description": "Doorstep pickup, OPD registration help, waiting beside them, pharmacy pickup, and safe return home.",
+      "durationHint": "Up to 4 hours • Patient care"
+    },
+    "fullDay": {
+      "title": "Full day of help",
+      "description": "A calm companion at home or out for family functions, paperwork, or day-long recovery support.",
+      "durationHint": "Up to 8 hours • Full day"
+    }
+  },
+  "steps": {
+    "sectionTitle": "Five simple steps from request to home safe",
+    "sectionSubtitle": "Designed to be clear for elders and reassuring for family members living far away.",
+    "request": {
+      "title": "1. Request",
+      "detail": "Pick errands, hospital visit, or full-day help in Hindi or English."
+    },
+    "price": {
+      "title": "2. Price",
+      "detail": "See the clear upfront estimate before confirming. Pay per booking via Cash or UPI."
+    },
+    "match": {
+      "title": "3. Match",
+      "detail": "Broadcast to nearby verified helpers; the first to accept gets the job."
+    },
+    "confirmOtp": {
+      "title": "4. Confirm with OTP",
+      "detail": "Share the 4-digit OTP at your door so you know the right helper arrived."
+    },
+    "homeSafe": {
+      "title": "5. Home safe",
+      "detail": "Visit ends with a clear summary shared with you and your family."
+    },
+    "otpDemoLabel": "Example 4-digit door confirmation code"
+  },
+  "trust": {
+    "sectionTitle": "Built for peace of mind",
+    "verified": {
+      "title": "Verified helpers",
+      "description": "Every helper completes government ID and background verification before accepting any visit."
+    },
+    "otpDoor": {
+      "title": "OTP at the door",
+      "description": "A unique 4-digit code confirms your helper at the doorstep — never stored in plain text."
+    },
+    "summary": {
+      "title": "Visit summary",
+      "description": "Clear start, completion, and payment record so distant children stay informed."
+    }
+  },
+  "closing": {
+    "title": "Ready when your family needs an extra pair of hands.",
+    "subtitle": "Sign in once and stay signed in until you choose to log out.",
+    "primaryCta": "Get started now",
+    "secondaryCta": "Join as a verified helper"
+  },
+  "footer": {
+    "rights": "Saathi (Apno Saath) — Elder companion assistance platform.",
+    "paymentNote": "Pay per booking only (Cash or UPI).",
+    "notEmergency": "Saathi is NOT an emergency service. For medical or urgent emergencies in India, call 112 or 108."
+  },
+  "priceCard": {
+    "title": "Upfront Estimate",
+    "baseFee": "Helper time & support",
+    "platformFee": "Verification & support fee",
+    "total": "Estimated total",
+    "paymentMethods": "Pay directly per booking: Cash or UPI"
+  },
+  "auth": {
+    "loginTitle": "Sign in to Saathi",
+    "loginSubtitle": "You stay signed in on this device until you press Log out.",
+    "googleCta": "Continue with Google",
+    "orDivider": "Or sign in without Google",
+    "phoneCta": "Sign in with mobile OTP",
+    "phoneLabel": "Indian mobile number",
+    "phonePlaceholder": "+919876543210",
+    "sendOtpCta": "Send 4-digit OTP",
+    "enterOtpPrompt": "Enter the 4-digit code sent to {{phone}}",
+    "verifyOtpCta": "Verify & sign in",
+    "devOtpHint": "Dev test OTP: {{code}}",
+    "callbackLoading": "Completing secure sign-in…",
+    "callbackError": "Could not complete sign-in. Please try signing in again.",
+    "sessionExpired": "Your session has expired or was signed out. Please sign in again.",
+    "rateLimited": "Too many attempts. Please wait {{seconds}} seconds before trying again.",
+    "staySignedInNote": "Your login stays active across browser restarts using secure HttpOnly cookies — no password to remember every visit."
+  },
+  "postLogin": {
+    "greeting": "Namaste, {{name}}",
+    "question": "How would you like to use Saathi today?",
+    "subtitle": "Choose one option to continue. You can change this later.",
+    "savedBanner": "Preference saved for your account ({{role}}).",
+    "roles": {
+      "needHelp": {
+        "title": "I need help",
+        "description": "Request a verified helper for errands, hospital visits, or full-day support."
+      },
+      "bookForParent": {
+        "title": "Book for my parent",
+        "description": "Arrange and track visits for your mother or father from anywhere."
+      },
+      "wantToHelp": {
+        "title": "I want to help",
+        "description": "Volunteer locally, accept nearby bookings, and support elders in your neighbourhood."
+      }
+    },
+    "accountActionsTitle": "Account & session",
+    "logoutDevice": "Log out of this device",
+    "logoutEverywhere": "Log out everywhere",
+    "loggedOutEverywhere": "You have been signed out from all devices.",
+    "backHome": "Back to home page"
+  },
+  "pricing": {
+    "receiptsExtraNote": "Medicines and other bills are extra, at actual cost (with receipt photo).",
+    "payAfterVisit": "Pay by cash or UPI after the visit",
+    "showBreakdown": "Show price breakdown",
+    "hideBreakdown": "Hide price breakdown",
+    "base": "Base visit charge",
+    "extraHours": "Extra hours ({{count}})",
+    "distance": "Distance ({{km}} km)",
+    "waiting": "Waiting time ({{minutes}} min)",
+    "surcharge": "Surcharge",
+    "commission": "Platform fee ({{percent}}%)",
+    "total": "Estimated total"
+  },
+  "booking": {
+    "title": "Request a verified helper",
+    "stepProgress": "Step {{current}} of {{total}}",
+    "back": "Back",
+    "next": "Continue",
+    "who": {
+      "heading": "Who is this for?",
+      "self": "I need help",
+      "selfDesc": "Book a verified local helper for yourself.",
+      "parent": "Book for my parent",
+      "parentDesc": "Choose or add an elder profile (e.g. Maa or Papa).",
+      "selectElder": "Choose elder",
+      "addElderTitle": "Add an elder profile",
+      "elderNameLabel": "Name (for example: Maa, Papa)",
+      "elderAgeLabel": "Age (optional)",
+      "addElderCta": "Save elder profile"
+    },
+    "service": {
+      "heading": "What help is needed?",
+      "errand": {
+        "title": "Errand",
+        "description": "Groceries, medicines, bank passbook, or nearby chores.",
+        "price": "₹80 per trip"
+      },
+      "hospital": {
+        "title": "Hospital visit",
+        "description": "Doorstep pickup, OPD help, waiting beside them, safe return.",
+        "price": "₹200 for first 2 hrs, then ₹60/hr"
+      },
+      "fullday": {
+        "title": "Full day of help",
+        "description": "Calm daytime companion for up to 8 hours.",
+        "price": "₹600 for up to 8 hrs"
+      },
+      "durationLabel": "Expected duration (hours)"
+    },
+    "location": {
+      "heading": "Where should the helper come?",
+      "pickupLabel": "Pickup address",
+      "pickupPlaceholder": "Type area or street (e.g. Kankarbagh, Patna)",
+      "destLabel": "Destination address",
+      "destOptionalLabel": "Destination address (optional for errands)",
+      "destPlaceholder": "Type hospital or place (e.g. PMCH Hospital)",
+      "mapPinLabel": "Pinned coordinates (Amazon Location Service)",
+      "suggestionsLabel": "Address suggestions",
+      "useCurrentLocationCta": "Use my current location",
+      "locating": "Finding your location…",
+      "permissionPromptTitle": "May we use your current location?",
+      "permissionPromptBody": "We use your location only once to fill your pickup address and find verified helpers nearby. You can edit the address or move the pin anytime.",
+      "permissionAllowCta": "Allow & find my location",
+      "permissionSkipCta": "Type address instead",
+      "geoDeniedError": "Location permission was denied. You can type your pickup address below or allow location in browser settings.",
+      "geoTimeoutError": "Could not get an accurate GPS fix in time. Please check location is turned on or type your address.",
+      "geoUnsupportedError": "Location is not available in this browser. Please type your pickup address.",
+      "dragPinHint": "Drag the pin on the map (or use arrow buttons) to adjust your exact pickup spot, or edit the text above.",
+      "nudgeNorth": "Move pin North",
+      "nudgeSouth": "Move pin South",
+      "nudgeWest": "Move pin West",
+      "nudgeEast": "Move pin East"
+    },
+    "when": {
+      "heading": "When do you need help?",
+      "now": "Now",
+      "nowDesc": "As soon as a nearby helper accepts.",
+      "scheduled": "Schedule for later",
+      "scheduledDesc": "Pick a date and time (e.g. tomorrow 10:00 AM).",
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "reasonLabel": "Reason for visit (optional)",
+      "reasons": {
+        "check_up": "Check-up",
+        "dialysis": "Dialysis",
+        "physiotherapy": "Physiotherapy",
+        "other": "Other"
+      },
+      "notesLabel": "Helpful notes for the helper (optional)",
+      "notesPlaceholder": "e.g. Uses walking stick, ring bell twice"
+    },
+    "estimate": {
+      "heading": "Check your upfront estimate",
+      "paymentLabel": "How will you pay?",
+      "cash": "Cash after visit",
+      "upi": "UPI after visit",
+      "requestHelperCta": "Request helper",
+      "submitting": "Sending request…"
+    },
+    "searching": {
+      "heading": "Looking for a helper nearby",
+      "body": "Your request is saved and we are preparing to notify verified helpers near you. First to accept takes the visit.",
+      "bookingRef": "Booking ID: {{id}}",
+      "part3Note": "Live volunteer matching and door OTP will connect in Part 3 & 4.",
+      "viewMyBookings": "View my bookings"
+    },
+    "errors": {
+      "missingPickup": "Please enter a pickup address.",
+      "missingDestination": "Please enter the hospital or destination address.",
+      "missingElder": "Please choose or add an elder profile first.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "myBookings": {
+    "title": "My bookings",
+    "subtitle": "Track your visits and cancel any booking before it begins.",
+    "empty": "You do not have any bookings yet.",
+    "newBookingCta": "Request a helper",
+    "cancelCta": "Cancel booking",
+    "cancelling": "Cancelling…",
+    "status": {
+      "DRAFT": "Draft",
+      "SEARCHING": "Looking for helper",
+      "ACCEPTED": "Helper accepted",
+      "ON_THE_WAY": "On the way",
+      "ARRIVED": "Arrived at door",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "NO_VOLUNTEER_FOUND": "No helper found"
+    }
+  },
+  "volunteer": {
+    "onboarding": {
+      "title": "Become a verified helper",
+      "subtitle": "Complete your profile. New volunteers start as Pending until an admin verifies your account.",
+      "nameLabel": "Full name",
+      "phoneLabel": "Indian mobile number (+91)",
+      "adultConfirm": "I confirm that I am 18 years or older.",
+      "servicesLabel": "Services you can offer",
+      "languagesLabel": "Languages you speak",
+      "vehicleLabel": "Vehicle",
+      "availabilityLabel": "Availability hours (e.g. 08:00-20:00)",
+      "locationConsent": "I consent to share my location while I am marked Online.",
+      "submitCta": "Submit profile (Pending review)",
+      "guidanceTitle": "Volunteer guidance (read before going online)",
+      "guidanceItems": {
+        "punctual": "Be punctual and calm.",
+        "respect": "Treat every elder with respect and dignity.",
+        "mobility": "Provide safe mobility assistance — do not rush.",
+        "noMedical": "Give NO medical advice or medicine dosage advice.",
+        "privacy": "Respect privacy. Never ask for bank PINs or banking OTPs.",
+        "emergency": "In a serious situation, call the official local emergency number (112 / 108) first."
+      },
+      "guidanceAckCta": "I understand and agree"
+    },
+    "dashboard": {
+      "title": "Helper dashboard",
+      "statusPending": "Verification pending — an admin must verify your account before you can go online.",
+      "statusVerified": "Verified helper",
+      "goOnline": "Go online",
+      "goOffline": "Go offline",
+      "onlineLabel": "You are ONLINE",
+      "offlineLabel": "You are OFFLINE",
+      "trackingNote": "Location updates every 20 seconds while this page stays open. Browsers cannot track location when the tab is closed. If unseen for 2 minutes, you are shown offline automatically.",
+      "incomingTitle": "Incoming requests nearby",
+      "emptyState": "No requests nearby right now. Stay online and new visits will appear here automatically.",
+      "acceptCta": "Accept",
+      "declineCta": "Decline",
+      "alreadyTaken": "Already taken by another helper.",
+      "countdownLabel": "{{seconds}}s left",
+      "distanceEta": "{{km}} km away • ~{{eta}} min",
+      "earningLabel": "Estimated earning: {{amount}}",
+      "myJobsTitle": "My active jobs",
+      "noActiveJobs": "No active jobs yet.",
+      "cancelJobCta": "Cancel & re-dispatch"
+    }
+  },
+  "liveStatus": {
+    "title": "Live visit status",
+    "searchingHeading": "Looking for a helper nearby",
+    "searchingRadius": "Searching round {{round}} • within {{radius}} km",
+    "acceptedHeading": "{{name}} accepted",
+    "verifiedBadge": "ID & Police Verified",
+    "ratingEta": "Rating {{rating}} • ETA ~{{eta}} min",
+    "mapCoords": "Live location (Amazon Location Map)",
+    "shareCta": "Share status with family",
+    "shareCopied": "Family read-only link created (expires in 24 hrs): {{link}}",
+    "noHelperTitle": "No helper available right now",
+    "noHelperBody": "All nearby helpers are currently busy. You can retry the search or reschedule for another time.",
+    "retryCta": "Retry search",
+    "rescheduleCta": "Reschedule visit",
+    "shareExpired": "This shared status link has expired or is invalid."
+  },
+  "visit": {
+    "checklistTitle": "Visit checklist",
+    "checklist": {
+      "reached_hospital": "Reached hospital",
+      "doctor_visit_done": "Doctor visit done",
+      "medicines_bought": "Medicines bought",
+      "dropped_home": "Dropped home"
+    },
+    "door": {
+      "heading": "Is this your helper?",
+      "yesButton": "Yes, this is them",
+      "noButton": "No",
+      "otpPrompt": "Share this 4-digit code with your helper at the door:",
+      "blockedNotice": "Visit start blocked. Family and support team have been alerted.",
+      "enterOtpHeading": "Enter 4-digit code from elder or family",
+      "verifyOtpCta": "Verify code & start visit"
+    },
+    "volunteer": {
+      "navigateCta": "Navigate",
+      "onTheWayCta": "Mark On the way",
+      "arrivedCta": "Mark Arrived at door",
+      "completeCta": "Complete visit",
+      "emergencyBanner": "In any serious situation, call the local emergency number first.",
+      "openActiveVisit": "Open active visit"
+    },
+    "bills": {
+      "title": "Bills & receipts",
+      "prescriptionReminder": "Prescription medicines only with a valid prescription; volunteers give no medical advice.",
+      "addBillTitle": "Add a bill item",
+      "labelPlaceholder": "e.g. Medicines, auto fare, OPD receipt",
+      "amountPlaceholder": "Amount in rupees (e.g. 250)",
+      "photoLabel": "Receipt photo (JPEG/PNG/WEBP, max 5 MB)",
+      "addBillCta": "Save bill",
+      "disputeCta": "Raise dispute",
+      "disputedBadge": "Disputed"
+    },
+    "final": {
+      "title": "Visit summary & final total",
+      "helperLabel": "Helper",
+      "serviceLabel": "Service",
+      "doctorVisitLabel": "Doctor visit",
+      "medicinesLabel": "Medicines bought",
+      "droppedHomeLabel": "Dropped home",
+      "yes": "Yes",
+      "done": "Done",
+      "pending": "Pending",
+      "totalLabel": "Final total",
+      "confirmTotalCta": "Confirm total",
+      "payCashVolunteerCta": "Cash received",
+      "confirmCashClientCta": "Confirm cash paid",
+      "payUpiCta": "Pay with UPI (Razorpay Test Mode)",
+      "retryPaymentCta": "Retry payment",
+      "paidBadge": "Paid",
+      "downloadReceiptCta": "Download PDF receipt",
+      "summaryTitle": "Visit recap"
+    },
+    "trust": {
+      "reportCta": "Report a problem",
+      "reportPlaceholder": "Describe the issue...",
+      "submitReportCta": "Submit report",
+      "ratingTitle": "Rate your helper",
+      "addFavourite": "Add to favourite volunteers",
+      "submitRatingCta": "Submit rating",
+      "chatTitle": "In-app chat (no phone numbers shared)",
+      "chatPlaceholder": "Write a message...",
+      "sendChatCta": "Send",
+      "maskedCallBtn": "Call via app (Coming soon — masked calling)"
+    },
+    "earnings": {
+      "title": "My earnings",
+      "cashTotal": "Cash collected",
+      "onlineTotal": "Online (UPI) earnings",
+      "weeklyTotal": "This week",
+      "monthlyTotal": "This month",
+      "payoutNote": "Bank payout history will be connected when payouts go live."
+    }
+  },
+  "kyc": {
+    "title": "Identity & background verification",
+    "idUploadLabel": "Government ID photo (Aadhaar / Voter ID / DL, max 5 MB)",
+    "selfieUploadLabel": "Live selfie photo",
+    "refNameLabel": "Local reference name (someone who can vouch for you)",
+    "refPhoneLabel": "Local reference mobile (+91)",
+    "bgCheckLabel": "Background check status (stub for countries where supported)",
+    "bgCheckStub": "Not available yet in pilot — human admin reviews ID & local reference",
+    "agreementAccept": "I have read and accept the Volunteer Agreement ({{version}}): no medical advice, no banking PINs/OTPs, call 112/108 in emergencies.",
+    "submitKycCta": "Submit verification documents",
+    "submittedNotice": "Documents submitted! A human admin will review your profile (Rekognition similarity suggestion generated)."
+  },
+  "admin": {
+    "title": "Saathi Admin Operations (MFA Protected)",
+    "tabs": {
+      "verification": "Verification Queue",
+      "liveBookings": "Live Bookings & Alerts",
+      "reports": "Reports & Disputes",
+      "users": "Volunteers & Users",
+      "config": "Pricing & Config",
+      "analytics": "Analytics",
+      "audit": "Audit Logs"
+    },
+    "viewDocsCta": "View ID & Selfie (Audited)",
+    "approveCta": "Approve (Verify)",
+    "rejectCta": "Reject with reason",
+    "rejectPlaceholder": "Reason for rejection (shown to volunteer)...",
+    "similarityLabel": "Rekognition face similarity: {{score}}%",
+    "savePricingCta": "Save new pricing version"
+  },
+  "legal": {
+    "draftBanner": "DRAFT, REQUIRES LEGAL REVIEW",
+    "versionLabel": "Document version: {{version}}",
+    "termsTitle": "Terms of Service",
+    "privacyTitle": "Privacy Policy (DPDP Act 2023 & GDPR)",
+    "volunteerTitle": "Volunteer Agreement & Safety Rules",
+    "insuranceTitle": "Insurance & Liability (Placeholder)",
+    "insuranceBody": "Placeholder for group accident and third-party liability insurance coverage details pending legal & insurer sign-off before commercial launch."
+  },
+  "privacy": {
+    "title": "Privacy, Consent & Health Profile",
+    "healthTitle": "Optional Health & Needs Profile",
+    "healthConsent": "I give explicit consent to store these optional details and share only visit-relevant needs with my assigned volunteer after acceptance.",
+    "saveHealthCta": "Save health & needs",
+    "deleteHealthCta": "Delete health profile",
+    "consentsTitle": "Manage your consents",
+    "exportDataCta": "Download my data (JSON)",
+    "deleteAccountCta": "Delete my account and data",
+    "deleteNote": "All personal profiles are deleted immediately. Completed payment & tax receipt records are retained per statutory law."
+  }
+}

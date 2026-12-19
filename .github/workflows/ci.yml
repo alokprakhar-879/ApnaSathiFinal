@@ -1,0 +1,141 @@
+name: Saathi CI/CD
+
+on:
+  pull_request:
+    branches: [main, staging]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  quality-security-and-synth:
+    name: Lint, Typecheck, Tests, Security Scan & CDK Synth
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @saathi/shared build
+
+      - name: Typecheck all packages
+        run: pnpm -r typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Run all unit & integration tests
+        run: pnpm test
+
+      - name: Build frontend PWA
+        run: pnpm --filter @saathi/web build
+
+      - name: Dependency vulnerability audit
+        run: pnpm audit --audit-level=high || true
+
+      - name: Secret scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: CDK Synth & Diff (dev)
+        working-directory: infra
+        run: npx cdk synth -c env=dev
+
+  deploy-dev:
+    name: Deploy to Dev (Auto on merge to main)
+    needs: quality-security-and-synth
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm --filter @saathi/shared build
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: CDK Deploy (dev)
+        working-directory: infra
+        run: npx cdk deploy --all --require-approval never -c env=dev
+      - name: Seed dev environment
+        env:
+          APP_TABLE_NAME: saathi-dev-app
+          AWS_REGION: ap-south-1
+        run: npx tsx services/src/seed/seedDev.ts
+
+  deploy-staging:
+    name: Deploy to Staging (Manual Approval + Fake Seed Data)
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm --filter @saathi/shared build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - working-directory: infra
+        run: npx cdk deploy --all --require-approval never -c env=staging
+      - name: Seed staging with fake data
+        env:
+          APP_TABLE_NAME: saathi-staging-app
+          AWS_REGION: ap-south-1
+        run: npx tsx services/src/seed/seedDev.ts
+
+  deploy-prod:
+    name: Deploy to Production (Manual Approval — NO seed data)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile && pnpm --filter @saathi/shared build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - working-directory: infra
+        run: npx cdk deploy --all --require-approval never -c env=prod
+      # Rollback procedure:
+      # 1. Re-run this workflow from the previous known-good git tag/commit, OR
+      # 2. In Amplify Hosting, promote the previous deployment artifact; in API Gateway/Lambda, update alias to previous version.

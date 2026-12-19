@@ -1,0 +1,398 @@
+openapi: 3.0.3
+info:
+  title: Saathi (Apno Saath) API
+  version: 1.0.0
+  description: Elder companion platform API (Parts 1-5). Money is always integer paise (INR).
+servers:
+  - url: https://api.saathi.example.in/api
+    description: Production API behind CloudFront + WAF
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /auth/login-url:
+    get:
+      summary: Start Cognito Google OAuth PKCE flow
+      responses:
+        '200': { description: Redirect URL returned }
+  /auth/callback:
+    post:
+      summary: Exchange OAuth code + PKCE verifier for HttpOnly cookies
+      responses:
+        '200': { description: Session established in HttpOnly cookies }
+  /auth/session:
+    get:
+      summary: Get current session (silently refreshes using 365-day refresh cookie)
+      responses:
+        '200': { description: Session state }
+  /auth/refresh:
+    post:
+      summary: Silently refresh short-lived access/ID cookies
+      responses:
+        '200': { description: Tokens refreshed }
+  /auth/intent:
+    post:
+      summary: Save post-login user intent (need_help | book_for_parent | want_to_help)
+      responses:
+        '200': { description: Intent saved }
+  /auth/logout:
+    post:
+      summary: Log out of this device (clears cookies + revokes refresh token in Cognito)
+      responses:
+        '200': { description: Logged out }
+  /auth/logout-all:
+    post:
+      summary: Log out everywhere (Cognito GlobalSignOut + revoke + clear cookies)
+      responses:
+        '200': { description: Signed out globally }
+  /auth/phone/start:
+    post:
+      summary: Start optional phone OTP sign-in
+      responses:
+        '200': { description: OTP issued }
+  /auth/phone/verify:
+    post:
+      summary: Verify 4-digit phone OTP (HMAC + lockout enforced)
+      responses:
+        '200': { description: Signed in }
+  /elders:
+    get:
+      summary: List elder profiles owned by caller
+      responses:
+        '200': { description: Elder list }
+    post:
+      summary: Create an elder profile (e.g. Maa)
+      responses:
+        '201': { description: Created }
+  /location/suggest:
+    get:
+      summary: Autocomplete addresses using Amazon Location Service (cached)
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Suggestions with geohash }
+  /location/route:
+    post:
+      summary: Calculate route distance & ETA via Amazon Location Service
+      responses:
+        '200': { description: Distance and duration }
+  /location/reverse:
+    post:
+      summary: Reverse-geocode coordinates to a readable address via Amazon Location Service (cached) and compute geohash
+      responses:
+        '200': { description: Address with lat, lng, and geohash }
+  /bookings/estimate:
+    post:
+      summary: Pure price estimate in integer paise (does not save)
+      responses:
+        '200': { description: Price breakdown }
+  /bookings/parse-hindi:
+    post:
+      summary: Feature-flagged Amazon Bedrock Hindi request parser
+      responses:
+        '200': { description: Structured draft for user confirmation }
+  /bookings:
+    get:
+      summary: List bookings owned by caller
+      responses:
+        '200': { description: Booking list }
+    post:
+      summary: Create a DRAFT booking
+      responses:
+        '201': { description: Draft created }
+  /bookings/{id}:
+    get:
+      summary: Get booking by ID (owner only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Booking record }
+  /bookings/{id}/request:
+    post:
+      summary: Transition DRAFT -> SEARCHING and start Step Functions broadcast dispatch
+      responses:
+        '200': { description: Searching }
+  /bookings/{id}/cancel:
+    post:
+      summary: Cancel booking (owner only)
+      responses:
+        '200': { description: Cancelled }
+  /bookings/{id}/accept:
+    post:
+      summary: Volunteer accepts booking (atomic first-accept-wins; 409 Already taken to losers)
+      responses:
+        '200': { description: Accepted }
+        '409': { description: Already taken }
+  /bookings/{id}/decline:
+    post:
+      summary: Volunteer declines request card
+      responses:
+        '200': { description: Declined }
+  /bookings/{id}/volunteer-cancel:
+    post:
+      summary: Assigned volunteer cancels -> re-dispatches excluding volunteer + anti-abuse penalty
+      responses:
+        '200': { description: Re-dispatched }
+  /bookings/{id}/live-status:
+    get:
+      summary: Live status view for client/family
+      responses:
+        '200': { description: Live status }
+  /bookings/{id}/share:
+    post:
+      summary: Create expiring read-only family status token
+      responses:
+        '201': { description: Share token }
+  /share/{token}:
+    get:
+      summary: Public read-only live booking status
+      responses:
+        '200': { description: Status view }
+  /bookings/{id}/visit-details:
+    get:
+      summary: Shared visit details (checklist, bills, breakdown, payment, receipt, OTP)
+      responses:
+        '200': { description: Visit details }
+  /bookings/{id}/visit-status:
+    post:
+      summary: Assigned volunteer moves status (ON_THE_WAY, ARRIVED, COMPLETED)
+      responses:
+        '200': { description: Updated }
+  /bookings/{id}/checklist:
+    post:
+      summary: Assigned volunteer toggles hospital checklist item
+      responses:
+        '200': { description: Updated checklist }
+  /bookings/{id}/door-confirm:
+    post:
+      summary: Elder/family taps Yes (issues 4-digit OTP) or No (blocks & alerts)
+      responses:
+        '200': { description: Confirmation outcome }
+  /bookings/{id}/door-verify-otp:
+    post:
+      summary: Assigned volunteer verifies 4-digit door OTP -> IN_PROGRESS
+      responses:
+        '200': { description: Verified & IN_PROGRESS }
+  /bookings/{id}/bills/presign:
+    post:
+      summary: Generate short-lived KMS S3 presigned PUT URL for receipt photo
+      responses:
+        '200': { description: Presigned URL }
+  /bookings/{id}/bills:
+    get:
+      summary: List booking bills
+      responses:
+        '200': { description: Bills }
+    post:
+      summary: Record bill item (amount in paise + S3 receipt key)
+      responses:
+        '201': { description: Bill saved }
+  /bookings/{id}/bills/{billId}/dispute:
+    post:
+      summary: Client/family disputes a bill item
+      responses:
+        '200': { description: Disputed }
+  /bookings/{id}/confirm-total:
+    post:
+      summary: Lock final visit total
+      responses:
+        '200': { description: Locked }
+  /bookings/{id}/pay/cash-received:
+    post:
+      summary: Volunteer marks cash received
+      responses:
+        '200': { description: Cash pending client confirm }
+  /bookings/{id}/pay/cash-confirm:
+    post:
+      summary: Client confirms cash paid -> PAID + issues PDF receipt & summary
+      responses:
+        '200': { description: Paid & receipt issued }
+  /bookings/{id}/pay/upi-order:
+    post:
+      summary: Create server-computed Razorpay Test Mode order
+      responses:
+        '201': { description: Order created }
+  /payments/razorpay/webhook:
+    post:
+      summary: Razorpay HMAC-verified idempotent webhook
+      responses:
+        '200': { description: Webhook processed }
+  /bookings/{id}/receipt:
+    get:
+      summary: Download PDF receipt & Bedrock summary (only after PAID)
+      responses:
+        '200': { description: Receipt & summary }
+  /bookings/{id}/report:
+    post:
+      summary: Report a problem
+      responses:
+        '201': { description: Report filed }
+  /bookings/{id}/rating:
+    post:
+      summary: Rate helper (1-5 stars) + optional favourite
+      responses:
+        '201': { description: Rating saved }
+  /bookings/{id}/chat:
+    get:
+      summary: List in-app chat messages
+      responses:
+        '200': { description: Chat history }
+    post:
+      summary: Send in-app chat message (no phone numbers)
+      responses:
+        '201': { description: Sent }
+  /volunteers/onboard:
+    post:
+      summary: Volunteer onboarding (starts PENDING)
+      responses:
+        '201': { description: Created }
+  /volunteers/kyc/presign:
+    post:
+      summary: Presign private KMS S3 upload URL for ID photo or selfie
+      responses:
+        '200': { description: Presigned URL }
+  /volunteers/kyc/submit:
+    post:
+      summary: Submit KYC docs -> triggers Rekognition CompareFaces suggestion (human admin decides)
+      responses:
+        '200': { description: Submitted }
+  /volunteers/me:
+    get:
+      summary: Get caller's volunteer profile
+      responses:
+        '200': { description: Volunteer profile }
+  /volunteers/guidance-ack:
+    post:
+      summary: Acknowledge volunteer safety guidance
+      responses:
+        '200': { description: Acknowledged }
+  /volunteers/online:
+    post:
+      summary: Toggle Online/Offline (VERIFIED only)
+      responses:
+        '200': { description: Updated }
+  /volunteers/location:
+    post:
+      summary: Update volunteer coordinates & geohash heartbeat
+      responses:
+        '200': { description: Updated }
+  /volunteers/requests:
+    get:
+      summary: Poll incoming request cards
+      responses:
+        '200': { description: Requests }
+  /volunteers/jobs:
+    get:
+      summary: List active/accepted jobs
+      responses:
+        '200': { description: Jobs }
+  /volunteers/earnings:
+    get:
+      summary: Volunteer earnings breakdown (cash vs UPI, weekly/monthly)
+      responses:
+        '200': { description: Earnings }
+  /profile/health-needs:
+    get:
+      summary: Get optional Health & Needs profile
+      responses:
+        '200': { description: Profile }
+    put:
+      summary: Create/update Health & Needs profile (requires explicit consent)
+      responses:
+        '200': { description: Saved }
+    delete:
+      summary: Delete Health & Needs profile immediately
+      responses:
+        '200': { description: Deleted }
+  /bookings/{id}/visit-health-needs:
+    get:
+      summary: Assigned volunteer reads visit-relevant health needs only after acceptance
+      responses:
+        '200': { description: Minimal shared needs }
+  /privacy/consents:
+    get:
+      summary: View consent records
+      responses:
+        '200': { description: Consents }
+    post:
+      summary: Update/withdraw consents
+      responses:
+        '200': { description: Updated }
+  /privacy/export:
+    get:
+      summary: Download all personal data (DPDP Act 2023 / GDPR)
+      responses:
+        '200': { description: JSON export }
+  /privacy/delete-account:
+    post:
+      summary: Delete account & personal data (retaining legally mandated payment records)
+      responses:
+        '200': { description: Account deleted }
+  /admin/volunteers/pending:
+    get:
+      summary: Admin (MFA required) verification queue
+      responses:
+        '200': { description: Pending/rejected queue }
+  /admin/volunteers/{id}/docs:
+    get:
+      summary: Admin views KYC docs (audited)
+      responses:
+        '200': { description: Presigned read URLs }
+  /admin/volunteers/{id}/decision:
+    post:
+      summary: Human admin approves (VERIFIED) or rejects (REJECTED with reason)
+      responses:
+        '200': { description: Decision recorded }
+  /admin/volunteers/{id}/status:
+    post:
+      summary: Admin suspends, blocks, or restores volunteer
+      responses:
+        '200': { description: Status updated }
+  /admin/bookings/live:
+    get:
+      summary: Live bookings & unaccepted/NO_VOLUNTEER_FOUND alerts
+      responses:
+        '200': { description: Live bookings }
+  /admin/reports:
+    get:
+      summary: Reports, bill disputes, and door flags queue
+      responses:
+        '200': { description: Queue }
+  /admin/reports/{id}/resolve:
+    post:
+      summary: Resolve case (notes, suspend/block volunteer, or refund payment)
+      responses:
+        '200': { description: Resolved }
+  /admin/users:
+    get:
+      summary: Manage volunteers & view stats
+      responses:
+        '200': { description: User/volunteer list }
+  /admin/config:
+    get:
+      summary: View versioned PricingConfig, DispatchConfig, and Emergency numbers
+      responses:
+        '200': { description: System config }
+  /admin/config/pricing:
+    put:
+      summary: Save new versioned PricingConfig (audited)
+      responses:
+        '200': { description: New version saved }
+  /admin/analytics:
+    get:
+      summary: Platform analytics snapshot
+      responses:
+        '200': { description: Analytics }
+  /admin/audit-logs:
+    get:
+      summary: Filtered audit log viewer
+      responses:
+        '200': { description: Audit logs }
