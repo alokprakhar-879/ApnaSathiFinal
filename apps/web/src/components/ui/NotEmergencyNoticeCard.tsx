@@ -25,7 +25,7 @@ export function NotEmergencyNoticeCard() {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', maxWidth: '72ch' }}>
         <Info
           size={24}
-          color="#B3261E"
+          color="var(--color-error)"
           aria-hidden="true"
           style={{ flexShrink: 0, marginTop: '0.15rem' }}
         />

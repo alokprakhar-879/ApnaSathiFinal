@@ -206,7 +206,7 @@ export function VolunteerOnboardingPage() {
         <div className="container" style={{ maxWidth: '680px' }}>
           <Card highlight>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
-              <ShieldCheck size={30} color="#0F4C5C" aria-hidden="true" />
+              <ShieldCheck size={30} color="var(--color-primary)" aria-hidden="true" />
               <h1 style={{ margin: 0, fontSize: '1.75rem' }}>{t('volunteer.onboarding.guidanceTitle')}</h1>
             </div>
             <ul style={{ display: 'grid', gap: '0.75rem', paddingLeft: '1.25rem', marginBottom: '1.5rem' }}>

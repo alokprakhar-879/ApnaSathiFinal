@@ -49,7 +49,7 @@ export function EmergencyNumbersSheet({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <ShieldAlert size={28} color="#B3261E" aria-hidden="true" />
+            <ShieldAlert size={28} color="var(--color-error)" aria-hidden="true" />
             <h2 id="emergency-modal-title" style={{ margin: 0, fontSize: '1.35rem' }}>
               {t('emergency.modalTitle')}
             </h2>

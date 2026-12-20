@@ -27,7 +27,7 @@ export function LegalDocumentPage({ docType }: { docType: 'terms' | 'privacy' | 
 
         <Card>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-            <FileText size={26} color="#0F4C5C" aria-hidden="true" />
+            <FileText size={26} color="var(--color-primary)" aria-hidden="true" />
             <h1 style={{ margin: 0 }}>{title}</h1>
           </div>
           <p style={{ fontWeight: 700, color: 'var(--color-primary)' }}>

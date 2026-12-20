@@ -14,7 +14,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   calculatePriceEstimate,
   encodeGeohash,
@@ -51,20 +51,48 @@ function defaultTomorrowDateString(): string {
 export function BookingFlowPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [step, setStep] = useState<WizardStep>(1);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Read initial preference from query params or landing-page sessionStorage
+  const readInitialPref = () => {
+    const qSvc = searchParams.get('service');
+    const qFor = searchParams.get('for');
+    let storedSvc: string | undefined;
+    let storedFor: string | undefined;
+    try {
+      const raw = sessionStorage.getItem('saathi_booking_pref');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { serviceType?: string; forWhom?: string };
+        storedSvc = parsed.serviceType;
+        storedFor = parsed.forWhom;
+        sessionStorage.removeItem('saathi_booking_pref');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    const rawSvc = qSvc ?? storedSvc;
+    const rawFor = qFor ?? storedFor;
+    const validSvc: BookingServiceType =
+      rawSvc === 'errand' || rawSvc === 'hospital' || rawSvc === 'fullday' ? rawSvc : 'hospital';
+    const validFor: 'self' | 'elder' = rawFor === 'self' || rawFor === 'elder' ? rawFor : 'elder';
+    return { validSvc, validFor };
+  };
+
+  const [initialPref] = useState(readInitialPref);
+
   // Step 1: Who is this for?
-  const [forWhom, setForWhom] = useState<'self' | 'elder'>('elder');
+  const [forWhom, setForWhom] = useState<'self' | 'elder'>(initialPref.validFor);
   const [elders, setElders] = useState<ElderProfile[]>([]);
   const [selectedElderId, setSelectedElderId] = useState<string>('');
   const [newElderName, setNewElderName] = useState('');
   const [newElderAge, setNewElderAge] = useState('');
 
   // Step 2: Service type & duration
-  const [serviceType, setServiceType] = useState<BookingServiceType>('hospital');
+  const [serviceType, setServiceType] = useState<BookingServiceType>(initialPref.validSvc);
   const [durationHours, setDurationHours] = useState<number>(2);
 
   // Step 3: Pickup & destination + current-location prompt
@@ -370,9 +398,23 @@ export function BookingFlowPage() {
     <main id="main-content" className="section">
       <div className="container" style={{ maxWidth: '820px' }}>
         {step < 6 ? (
-          <div style={{ marginBottom: '1.25rem' }}>
+          <div style={{ marginBottom: '1.35rem' }}>
             <NotEmergencyNoticeCard />
-            <p style={{ fontWeight: 700, color: 'var(--color-primary)', marginBottom: '0.25rem' }}>
+            <div className="wizard-progress" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((seg) => (
+                <span
+                  key={seg}
+                  className={`wizard-progress__seg ${
+                    seg < step
+                      ? 'wizard-progress__seg--done'
+                      : seg === step
+                        ? 'wizard-progress__seg--active'
+                        : ''
+                  }`}
+                />
+              ))}
+            </div>
+            <p style={{ fontWeight: 700, color: 'var(--color-primary)', marginBottom: '0.2rem' }}>
               {t('booking.stepProgress', { current: step, total: 5 })}
             </p>
             <h1 style={{ marginBottom: 0 }}>{t('booking.title')}</h1>
@@ -392,28 +434,30 @@ export function BookingFlowPage() {
             <div style={{ display: 'grid', gap: '1rem', marginBottom: '1.5rem' }}>
               <button
                 type="button"
-                className={`saathi-card ${forWhom === 'self' ? 'saathi-card--highlight' : ''}`}
-                style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', gap: '1rem', alignItems: 'center' }}
+                className="wizard-choice-btn"
                 onClick={() => setForWhom('self')}
                 aria-pressed={forWhom === 'self'}
               >
-                <UserCheck size={32} color="#0F4C5C" aria-hidden="true" />
+                <span className="icon-medallion icon-medallion--teal">
+                  <UserCheck size={26} aria-hidden="true" />
+                </span>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.2rem' }}>{t('booking.who.self')}</div>
+                  <div style={{ fontWeight: 700, fontSize: '1.15rem' }}>{t('booking.who.self')}</div>
                   <div style={{ color: 'var(--color-text-muted)' }}>{t('booking.who.selfDesc')}</div>
                 </div>
               </button>
 
               <button
                 type="button"
-                className={`saathi-card ${forWhom === 'elder' ? 'saathi-card--highlight' : ''}`}
-                style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', gap: '1rem', alignItems: 'center' }}
+                className="wizard-choice-btn"
                 onClick={() => setForWhom('elder')}
                 aria-pressed={forWhom === 'elder'}
               >
-                <HeartHandshake size={32} color="#A64B00" aria-hidden="true" />
+                <span className="icon-medallion icon-medallion--warm">
+                  <HeartHandshake size={26} aria-hidden="true" />
+                </span>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.2rem' }}>{t('booking.who.parent')}</div>
+                  <div style={{ fontWeight: 700, fontSize: '1.15rem' }}>{t('booking.who.parent')}</div>
                   <div style={{ color: 'var(--color-text-muted)' }}>{t('booking.who.parentDesc')}</div>
                 </div>
               </button>
@@ -444,7 +488,7 @@ export function BookingFlowPage() {
 
                 <Card highlight>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                    <UserPlus size={22} color="#0F4C5C" aria-hidden="true" />
+                    <UserPlus size={22} color="var(--color-primary)" aria-hidden="true" />
                     <h3 style={{ margin: 0 }}>{t('booking.who.addElderTitle')}</h3>
                   </div>
                   <div style={{ display: 'grid', gap: '0.75rem' }}>
@@ -485,9 +529,9 @@ export function BookingFlowPage() {
             <div style={{ display: 'grid', gap: '1rem', marginBottom: '1.5rem' }}>
               {(
                 [
-                  { id: 'errand', icon: <ShoppingBag size={30} color="#0F4C5C" /> },
-                  { id: 'hospital', icon: <HeartHandshake size={30} color="#A64B00" /> },
-                  { id: 'fullday', icon: <Sun size={30} color="#1B6B3A" /> },
+                  { id: 'errand', icon: <ShoppingBag size={30} color="var(--color-primary)" /> },
+                  { id: 'hospital', icon: <HeartHandshake size={30} color="var(--color-action)" /> },
+                  { id: 'fullday', icon: <Sun size={30} color="var(--color-success)" /> },
                 ] as const
               ).map((item) => {
                 const selected = serviceType === item.id;
@@ -561,7 +605,7 @@ export function BookingFlowPage() {
               {showLocationPrompt ? (
                 <Card highlight role="region" aria-label={t('booking.location.permissionPromptTitle')}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-                    <LocateFixed size={22} color="#0F4C5C" aria-hidden="true" />
+                    <LocateFixed size={22} color="var(--color-primary)" aria-hidden="true" />
                     <h3 style={{ margin: 0, fontSize: '1.15rem' }}>
                       {t('booking.location.permissionPromptTitle')}
                     </h3>
@@ -874,7 +918,7 @@ export function BookingFlowPage() {
         {/* STEP 6: Calm "Looking for a helper nearby" screen */}
         {step === 6 ? (
           <Card highlight style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
-            <Search size={48} color="#0F4C5C" aria-hidden="true" style={{ marginBottom: '1rem' }} />
+            <Search size={48} color="var(--color-primary)" aria-hidden="true" style={{ marginBottom: '1rem' }} />
             <h1>{t('booking.searching.heading')}</h1>
             <p style={{ color: 'var(--color-text-muted)', maxWidth: '580px', marginInline: 'auto' }}>
               {t('booking.searching.body')}

@@ -2052,6 +2052,57 @@ html[data-high-contrast='true'] .compact-header {
   outline: none;
 }
 
+/* Wizard Progress Bar */
+.wizard-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.wizard-progress__seg {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  transition: background-color 0.2s ease;
+}
+
+.wizard-progress__seg--done {
+  background: var(--color-primary);
+}
+
+.wizard-progress__seg--active {
+  background: var(--color-amber);
+}
+
+.wizard-choice-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.3rem;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wizard-choice-btn:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.wizard-choice-btn[aria-pressed='true'] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(11, 79, 68, 0.12);
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */

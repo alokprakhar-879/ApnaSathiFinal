@@ -140,40 +140,41 @@ export function VolunteerActiveVisitPage() {
   return (
     <main id="main-content" className="section">
       <div className="container" style={{ maxWidth: '860px', display: 'grid', gap: '1.25rem' }}>
-        <Card highlight>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+        <section className="volunteer-emerald-header">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
             <div>
-              <h1 style={{ marginBottom: '0.25rem' }}>
-                {booking ? t(`booking.service.${booking.serviceType}.title`) : 'Visit'} ({booking?.status ?? '...'})
+              <span style={{ color: 'rgba(255,255,255,0.78)', fontWeight: 700, fontSize: 'max(16px, 0.88rem)' }}>
+                {booking?.status ?? '...'}
+              </span>
+              <h1>
+                {booking ? t(`booking.service.${booking.serviceType}.title`) : 'Visit'}
               </h1>
-              <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>
+              <p style={{ margin: 0, color: 'rgba(255,255,255,0.88)' }}>
                 {booking?.pickup.text}
                 {booking?.destination ? ` → ${booking.destination.text}` : ''}
               </p>
             </div>
-            <a className="saathi-btn saathi-btn--primary" href={osmNavUrl} target="_blank" rel="noreferrer">
+            <a className="saathi-btn saathi-btn--amber" href={osmNavUrl} target="_blank" rel="noreferrer">
               <Navigation size={20} aria-hidden="true" />
               <span>{t('visit.volunteer.navigateCta')}</span>
             </a>
           </div>
           {details?.visit.startedAtIso ? (
-            <p style={{ marginTop: '0.75rem', marginBottom: 0, fontWeight: 700, color: 'var(--color-primary)' }}>
-              <Clock size={18} aria-hidden="true" style={{ verticalAlign: 'middle', marginRight: '0.35rem' }} />
-              {elapsedMinutes} min
+            <p style={{ margin: 0, fontWeight: 700, color: '#F6C358', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Clock size={18} aria-hidden="true" />
+              <span className="tabular-nums">{elapsedMinutes} min</span>
             </p>
           ) : null}
-        </Card>
+        </section>
 
         {/* Emergency notice for volunteers */}
-        <Card style={{ borderColor: 'var(--color-error)', backgroundColor: 'var(--color-error-bg)' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
-            <span style={{ fontWeight: 700, color: 'var(--color-error)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <ShieldAlert size={22} aria-hidden="true" />
-              {t('visit.volunteer.emergencyBanner')}
-            </span>
-            <EmergencyNumbersLink />
-          </div>
-        </Card>
+        <div className="notice-strip notice-strip--emergency">
+          <span style={{ fontWeight: 700, color: 'var(--color-error)', display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+            <ShieldAlert size={22} aria-hidden="true" />
+            {t('visit.volunteer.emergencyBanner')}
+          </span>
+          <EmergencyNumbersLink />
+        </div>
 
         {notice ? <Toast tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} /> : null}
 
@@ -226,7 +227,7 @@ export function VolunteerActiveVisitPage() {
             {/* Add Bill + Receipt Photo */}
             <Card>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <Receipt size={22} color="#0F4C5C" aria-hidden="true" />
+                <Receipt size={22} color="var(--color-primary)" aria-hidden="true" />
                 <h2 style={{ margin: 0 }}>{t('visit.bills.addBillTitle')}</h2>
               </div>
               <p style={{ color: 'var(--color-warning)', fontWeight: 700 }}>

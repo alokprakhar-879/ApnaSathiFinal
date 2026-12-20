@@ -80,16 +80,39 @@ export function LandingPage() {
     };
   }, [user]);
 
-  const openBooking = (targetRole: 'request' | 'volunteer' = 'request') => {
-    if (targetRole === 'request' && user) {
-      navigate('/book');
+  const mapCategoryToBookingService = (cat: ServiceCategory): 'errand' | 'hospital' | 'fullday' => {
+    if (cat === 'errands') return 'errand';
+    if (cat === 'full_day') return 'fullday';
+    return 'hospital';
+  };
+
+  const openBooking = (
+    targetRole: 'request' | 'volunteer' = 'request',
+    serviceOverride?: ServiceCategory,
+  ) => {
+    if (targetRole === 'request') {
+      const chosenSvc = mapCategoryToBookingService(serviceOverride ?? selectedService);
+      const chosenFor = audience === 'self' ? 'self' : 'elder';
+      try {
+        sessionStorage.setItem(
+          'saathi_booking_pref',
+          JSON.stringify({ serviceType: chosenSvc, forWhom: chosenFor }),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      if (user) {
+        navigate(`/book?service=${chosenSvc}&for=${chosenFor}`);
+        return;
+      }
+      navigate(`/login?role=request`);
       return;
     }
-    if (targetRole === 'volunteer' && user) {
+    if (user) {
       navigate('/volunteer/dashboard');
       return;
     }
-    navigate(`/login?role=${targetRole}`);
+    navigate(`/login?role=volunteer`);
   };
 
   return (
@@ -140,7 +163,7 @@ export function LandingPage() {
               className={`quick-service-card ${selectedService === 'errands' ? 'quick-service-card--selected' : ''}`}
               onClick={() => {
                 setSelectedService('errands');
-                openBooking('request');
+                openBooking('request', 'errands');
               }}
             >
               <div className="quick-service-card__top">
@@ -159,7 +182,7 @@ export function LandingPage() {
               className={`quick-service-card ${selectedService === 'hospital_visit' ? 'quick-service-card--selected' : ''}`}
               onClick={() => {
                 setSelectedService('hospital_visit');
-                openBooking('request');
+                openBooking('request', 'hospital_visit');
               }}
             >
               <div className="quick-service-card__top">
@@ -177,7 +200,7 @@ export function LandingPage() {
               className={`quick-service-card ${selectedService === 'full_day' ? 'quick-service-card--selected' : ''}`}
               onClick={() => {
                 setSelectedService('full_day');
-                openBooking('request');
+                openBooking('request', 'full_day');
               }}
             >
               <div className="quick-service-card__top">
@@ -403,10 +426,10 @@ export function LandingPage() {
                 className="pastel-tile pastel-tile--pink"
                 onClick={() => {
                   setSelectedService('errands');
-                  openBooking('request');
+                  openBooking('request', 'errands');
                 }}
               >
-                <Pill size={24} color="#B3261E" aria-hidden="true" />
+                <Pill size={24} color="var(--color-error)" aria-hidden="true" />
                 <div>
                   <strong style={{ display: 'block', fontSize: '1.05rem' }}>
                     {locale === 'hi' ? 'दवाई लाना' : 'Medicine pickup'}
@@ -422,7 +445,7 @@ export function LandingPage() {
                 className="pastel-tile pastel-tile--blue"
                 onClick={() => {
                   setSelectedService('errands');
-                  openBooking('request');
+                  openBooking('request', 'errands');
                 }}
               >
                 <ShoppingBag size={24} color="#175A9E" aria-hidden="true" />
@@ -441,7 +464,7 @@ export function LandingPage() {
                 className="pastel-tile pastel-tile--lavender"
                 onClick={() => {
                   setSelectedService('full_day');
-                  openBooking('request');
+                  openBooking('request', 'full_day');
                 }}
               >
                 <BadgeCheck size={24} color="#5B3FA8" aria-hidden="true" />
@@ -460,7 +483,7 @@ export function LandingPage() {
                 className="pastel-tile pastel-tile--mint"
                 onClick={() => {
                   setSelectedService('full_day');
-                  openBooking('request');
+                  openBooking('request', 'full_day');
                 }}
               >
                 <Sun size={24} color="#0E6B47" aria-hidden="true" />

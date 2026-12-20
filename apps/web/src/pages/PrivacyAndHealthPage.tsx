@@ -82,7 +82,7 @@ export function PrivacyAndHealthPage() {
     <main id="main-content" className="section">
       <div className="container" style={{ maxWidth: '820px', display: 'grid', gap: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <ShieldCheck size={28} color="#0F4C5C" aria-hidden="true" />
+          <ShieldCheck size={28} color="var(--color-primary)" aria-hidden="true" />
           <h1 style={{ margin: 0 }}>{t('privacy.title')}</h1>
         </div>
 
@@ -90,7 +90,7 @@ export function PrivacyAndHealthPage() {
 
         <Card>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-            <HeartPulse size={24} color="#A64B00" aria-hidden="true" />
+            <HeartPulse size={24} color="var(--color-action)" aria-hidden="true" />
             <h2 style={{ margin: 0 }}>{t('privacy.healthTitle')}</h2>
           </div>
           <form onSubmit={(e) => void handleSaveHealth(e)} style={{ display: 'grid', gap: '0.85rem' }}>

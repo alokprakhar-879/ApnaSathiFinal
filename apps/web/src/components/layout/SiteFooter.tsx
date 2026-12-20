@@ -11,7 +11,7 @@ export function SiteFooter() {
       <div className="container site-footer__grid">
         <div className="notice-strip notice-strip--emergency">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <ShieldAlert size={24} color="#B3261E" aria-hidden="true" style={{ flexShrink: 0 }} />
+            <ShieldAlert size={24} color="var(--color-error)" aria-hidden="true" style={{ flexShrink: 0 }} />
             <strong>{t('footer.notEmergency')}</strong>
           </div>
           <EmergencyNumbersLink />

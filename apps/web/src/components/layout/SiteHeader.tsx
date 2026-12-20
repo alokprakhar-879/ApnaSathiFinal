@@ -214,7 +214,7 @@ export function SiteHeader() {
             {/* a) Language segmented control */}
             <div className="menu-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
-                <Languages size={20} color="#0F4C5C" aria-hidden="true" />
+                <Languages size={20} color="var(--color-primary)" aria-hidden="true" />
                 <span>{t('menu.language')}</span>
               </div>
               <div className="segmented-control" role="group" aria-label={t('menu.language')}>
@@ -240,7 +240,7 @@ export function SiteHeader() {
             {/* b) Larger text (Normal / Large / Extra large + live preview) */}
             <div className="menu-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
-                <Type size={20} color="#0F4C5C" aria-hidden="true" />
+                <Type size={20} color="var(--color-primary)" aria-hidden="true" />
                 <span>{t('menu.textSize')}</span>
               </div>
               <div className="segmented-control" role="group" aria-label={t('menu.textSize')}>
@@ -270,7 +270,7 @@ export function SiteHeader() {
             {/* c) High contrast on/off */}
             <div className="menu-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
-                <Contrast size={20} color="#0F4C5C" aria-hidden="true" />
+                <Contrast size={20} color="var(--color-primary)" aria-hidden="true" />
                 <span>{t('menu.highContrast')}</span>
               </div>
               <div className="segmented-control" role="group" aria-label={t('menu.highContrast')}>
@@ -317,30 +317,30 @@ export function SiteHeader() {
                   gap: '0.4rem',
                 }}
               >
-                <ShieldAlert size={16} color="#B3261E" aria-hidden="true" />
+                <ShieldAlert size={16} color="var(--color-error)" aria-hidden="true" />
                 <span>{t('emergency.notEmergencyNotice')}</span>
               </p>
             </div>
 
             {/* e) Navigation links */}
             <Link className="menu-link-row" to="/bookings" onClick={() => closeMenu(false)}>
-              <CalendarCheck size={20} color="#0F4C5C" aria-hidden="true" />
+              <CalendarCheck size={20} color="var(--color-primary)" aria-hidden="true" />
               <span>{t('nav.myBookings')}</span>
             </Link>
             <a className="menu-link-row" href="/#how-it-works" onClick={() => closeMenu(false)}>
-              <HelpCircle size={20} color="#0F4C5C" aria-hidden="true" />
+              <HelpCircle size={20} color="var(--color-primary)" aria-hidden="true" />
               <span>{t('nav.howItWorks')}</span>
             </a>
             <Link className="menu-link-row" to="/privacy" onClick={() => closeMenu(false)}>
-              <ShieldCheck size={20} color="#0F4C5C" aria-hidden="true" />
+              <ShieldCheck size={20} color="var(--color-primary)" aria-hidden="true" />
               <span>{t('menu.help')}</span>
             </Link>
             <Link className="menu-link-row" to="/legal/terms" onClick={() => closeMenu(false)}>
-              <FileText size={20} color="#0F4C5C" aria-hidden="true" />
+              <FileText size={20} color="var(--color-primary)" aria-hidden="true" />
               <span>{t('menu.terms')}</span>
             </Link>
             <Link className="menu-link-row" to="/legal/privacy" onClick={() => closeMenu(false)}>
-              <FileText size={20} color="#0F4C5C" aria-hidden="true" />
+              <FileText size={20} color="var(--color-primary)" aria-hidden="true" />
               <span>{t('menu.privacy')}</span>
             </Link>
 
@@ -355,7 +355,7 @@ export function SiteHeader() {
                     void logout().then(() => navigate('/', { replace: true }));
                   }}
                 >
-                  <LogOut size={20} color="#0F4C5C" aria-hidden="true" />
+                  <LogOut size={20} color="var(--color-primary)" aria-hidden="true" />
                   <span>{t('postLogin.logoutDevice')}</span>
                 </button>
                 <button
@@ -366,7 +366,7 @@ export function SiteHeader() {
                     void logoutAll().then(() => navigate('/login', { replace: true }));
                   }}
                 >
-                  <ShieldOff size={20} color="#B3261E" aria-hidden="true" />
+                  <ShieldOff size={20} color="var(--color-error)" aria-hidden="true" />
                   <span>{t('postLogin.logoutEverywhere')}</span>
                 </button>
               </div>

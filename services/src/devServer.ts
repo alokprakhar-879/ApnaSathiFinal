@@ -364,28 +364,60 @@ const privacyHandler = createPrivacyAndKycHandler({
 
 const STATIC_MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
 };
 
-function tryServeWebStatic(pathname: string, res: http.ServerResponse): boolean {
+function tryServeWebStatic(rawPathname: string, res: http.ServerResponse): boolean {
   if (!fs.existsSync(webDistDir)) return false;
+  let pathname = rawPathname;
+  try {
+    pathname = decodeURIComponent(rawPathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return true;
+  }
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const candidate = path.resolve(webDistDir, rel);
-  if (candidate.startsWith(webDistDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+  const insideDist = candidate.startsWith(webDistDir + path.sep) || candidate === path.join(webDistDir, 'index.html');
+  if (!insideDist) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Forbidden');
+    return true;
+  }
+  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
     const ext = path.extname(candidate).toLowerCase();
-    res.writeHead(200, { 'Content-Type': STATIC_MIME_TYPES[ext] ?? 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': STATIC_MIME_TYPES[ext] ?? 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
+    });
     fs.createReadStream(candidate).pipe(res);
+    return true;
+  }
+  // Never serve index.html for missing static assets (prevents JS/CSS MIME errors)
+  if (path.extname(pathname)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
     return true;
   }
   const indexHtml = path.join(webDistDir, 'index.html');
   if (fs.existsSync(indexHtml)) {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+    });
     fs.createReadStream(indexHtml).pipe(res);
     return true;
   }
@@ -393,107 +425,130 @@ function tryServeWebStatic(pathname: string, res: http.ServerResponse): boolean 
 }
 
 const server = http.createServer(async (req, res) => {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(Buffer.from(chunk));
-  const body = chunks.length > 0 ? Buffer.concat(chunks).toString('utf8') : null;
-  const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+  try {
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) chunks.push(Buffer.from(chunk));
+    const body = chunks.length > 0 ? Buffer.concat(chunks).toString('utf8') : null;
+    const url = new URL(req.url ?? '/', `http://localhost:${port}`);
 
-  if (req.method === 'OPTIONS') {
-    const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
-    const allowOrigin = allowedOrigins.includes(reqOrigin) ? reqOrigin : allowedOrigins[0]!;
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Credentials': 'true',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Demo-User',
-      'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
-    });
-    res.end();
-    return;
-  }
-
-  if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api')) {
-    if (tryServeWebStatic(url.pathname, res)) {
+    if (req.method === 'OPTIONS') {
+      const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : '';
+      const allowOrigin = allowedOrigins.includes(reqOrigin) ? reqOrigin : allowedOrigins[0]!;
+      res.writeHead(204, {
+        'Access-Control-Allow-Origin': allowOrigin,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Demo-User',
+        'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
+      });
+      res.end();
       return;
     }
-  }
 
-  const queryStringParameters: Record<string, string> = {};
-  url.searchParams.forEach((v, k) => {
-    queryStringParameters[k] = v;
-  });
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(
+        JSON.stringify({
+          status: 'ok',
+          env: process.env.SAATHI_ENV ?? 'dev',
+          authMode: useDirectGoogle ? 'direct_google_oauth' : 'cognito',
+          timestampIso: new Date().toISOString(),
+        }),
+      );
+      return;
+    }
 
-  const event = {
-    httpMethod: req.method ?? 'GET',
-    path: url.pathname,
-    headers: Object.fromEntries(
-      Object.entries(req.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join('; ') : (v ?? '')]),
-    ),
-    multiValueHeaders: {},
-    queryStringParameters:
-      Object.keys(queryStringParameters).length > 0 ? queryStringParameters : null,
-    multiValueQueryStringParameters: null,
-    pathParameters: null,
-    stageVariables: null,
-    body,
-    isBase64Encoded: false,
-    resource: url.pathname,
-    requestContext: {
-      accountId: 'local',
-      apiId: 'local',
-      authorizer: null,
-      protocol: 'HTTP/1.1',
+    if ((req.method === 'GET' || req.method === 'HEAD') && !url.pathname.startsWith('/api')) {
+      if (tryServeWebStatic(url.pathname, res)) {
+        return;
+      }
+    }
+
+    const queryStringParameters: Record<string, string> = {};
+    url.searchParams.forEach((v, k) => {
+      queryStringParameters[k] = v;
+    });
+
+    const event = {
       httpMethod: req.method ?? 'GET',
-      identity: { sourceIp: req.socket.remoteAddress ?? '127.0.0.1' } as never,
       path: url.pathname,
-      stage: 'dev',
-      requestId: 'local',
-      requestTimeEpoch: Date.now(),
-      resourceId: 'local',
-      resourcePath: url.pathname,
-    },
-  };
+      headers: Object.fromEntries(
+        Object.entries(req.headers).map(([k, v]) => [k, Array.isArray(v) ? v.join('; ') : (v ?? '')]),
+      ),
+      multiValueHeaders: {},
+      queryStringParameters:
+        Object.keys(queryStringParameters).length > 0 ? queryStringParameters : null,
+      multiValueQueryStringParameters: null,
+      pathParameters: null,
+      stageVariables: null,
+      body,
+      isBase64Encoded: false,
+      resource: url.pathname,
+      requestContext: {
+        accountId: 'local',
+        apiId: 'local',
+        authorizer: null,
+        protocol: 'HTTP/1.1',
+        httpMethod: req.method ?? 'GET',
+        identity: { sourceIp: req.socket.remoteAddress ?? '127.0.0.1' } as never,
+        path: url.pathname,
+        stage: 'dev',
+        requestId: 'local',
+        requestTimeEpoch: Date.now(),
+        resourceId: 'local',
+        resourcePath: url.pathname,
+      },
+    };
 
-  let result;
-  if (url.pathname.startsWith('/api/auth')) {
-    result = await authHandler(event);
-  } else if (url.pathname.startsWith('/api/admin')) {
-    result = await adminHandler(event);
-  } else if (
-    url.pathname.startsWith('/api/privacy') ||
-    url.pathname.startsWith('/api/profile/health-needs') ||
-    url.pathname.startsWith('/api/volunteers/kyc') ||
-    /\/api\/bookings\/[^/]+\/visit-health-needs$/.test(url.pathname)
-  ) {
-    result = await privacyHandler(event);
-  } else if (url.pathname === '/api/volunteers/earnings') {
-    result = await visitHandler(event);
-  } else if (url.pathname.startsWith('/api/volunteers')) {
-    result = await volunteerHandler(event);
-  } else if (
-    url.pathname === '/api/payments/razorpay/webhook' ||
-    /\/api\/bookings\/[^/]+\/(visit-details|visit-status|checklist|door-confirm|door-verify-otp|bills|confirm-total|pay|receipt|report|rating|chat)/.test(
-      url.pathname,
-    )
-  ) {
-    result = await visitHandler(event);
-  } else if (
-    url.pathname.startsWith('/api/share/') ||
-    /\/api\/bookings\/[^/]+\/(accept|decline|volunteer-cancel|live-status|share)$/.test(url.pathname)
-  ) {
-    result = await dispatchHandler(event);
-  } else {
-    result = await bookingHandler(event);
-  }
+    let result;
+    if (url.pathname.startsWith('/api/auth')) {
+      result = await authHandler(event);
+    } else if (url.pathname.startsWith('/api/admin')) {
+      result = await adminHandler(event);
+    } else if (
+      url.pathname.startsWith('/api/privacy') ||
+      url.pathname.startsWith('/api/profile/health-needs') ||
+      url.pathname.startsWith('/api/volunteers/kyc') ||
+      /\/api\/bookings\/[^/]+\/visit-health-needs$/.test(url.pathname)
+    ) {
+      result = await privacyHandler(event);
+    } else if (url.pathname === '/api/volunteers/earnings') {
+      result = await visitHandler(event);
+    } else if (url.pathname.startsWith('/api/volunteers')) {
+      result = await volunteerHandler(event);
+    } else if (
+      url.pathname === '/api/payments/razorpay/webhook' ||
+      /\/api\/bookings\/[^/]+\/(visit-details|visit-status|checklist|door-confirm|door-verify-otp|bills|confirm-total|pay|receipt|report|rating|chat)/.test(
+        url.pathname,
+      )
+    ) {
+      result = await visitHandler(event);
+    } else if (
+      url.pathname.startsWith('/api/share/') ||
+      /\/api\/bookings\/[^/]+\/(accept|decline|volunteer-cancel|live-status|share)$/.test(url.pathname)
+    ) {
+      result = await dispatchHandler(event);
+    } else {
+      result = await bookingHandler(event);
+    }
 
-  const headers: Record<string, string | string[]> = {};
-  for (const [k, v] of Object.entries(result.headers ?? {})) {
-    headers[k] = String(v);
+    const headers: Record<string, string | string[]> = {};
+    for (const [k, v] of Object.entries(result.headers ?? {})) {
+      headers[k] = String(v);
+    }
+    if (result.multiValueHeaders?.['Set-Cookie']) {
+      headers['Set-Cookie'] = result.multiValueHeaders['Set-Cookie'].map(String);
+    }
+    res.writeHead(result.statusCode, headers);
+    res.end(result.body);
+  } catch (err) {
+    console.error('Unhandled devServer error:', err);
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ errorCode: 'INTERNAL_ERROR', message: 'Something went wrong.' }));
+    } else {
+      res.end();
+    }
   }
-  if (result.multiValueHeaders?.['Set-Cookie']) {
-    headers['Set-Cookie'] = result.multiValueHeaders['Set-Cookie'].map(String);
-  }
-  res.writeHead(result.statusCode, headers);
-  res.end(result.body);
 });
 
 server.listen(port, () => {

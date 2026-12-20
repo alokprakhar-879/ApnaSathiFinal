@@ -52,7 +52,7 @@ export function PriceCard({
       }
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-        <IndianRupee size={24} color={isDark ? '#FBE9D6' : '#0F4C5C'} aria-hidden="true" />
+        <IndianRupee size={24} color={isDark ? '#FBE9D6' : 'var(--color-primary)'} aria-hidden="true" />
         <h3 style={{ margin: 0, color: textColor }}>{title ?? t('priceCard.title')}</h3>
       </div>
 
