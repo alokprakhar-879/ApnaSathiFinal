@@ -39,6 +39,7 @@ import {
   type PlaceSuggestion,
 } from '../api/bookingApi.js';
 import { Button, Card, InteractivePinMap, NotEmergencyNoticeCard, PriceCard, Toast } from '../components/ui/index.js';
+import { getCurrentPositionReliable } from '../hooks/getCurrentPositionReliable.js';
 
 type WizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -185,30 +186,28 @@ export function BookingFlowPage() {
   };
 
   const runBrowserGeolocation = () => {
-    if (!navigator.geolocation) {
-      setErrorMsg(t('booking.location.geoUnsupportedError'));
-      return;
-    }
     setErrorMsg(null);
     setLocatingCurrent(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        void applyReverseGeocodedPoint(pos.coords.latitude, pos.coords.longitude).finally(() => {
-          setLocatingCurrent(false);
-        });
-      },
-      (err) => {
-        setLocatingCurrent(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setErrorMsg(t('booking.location.geoDeniedError'));
-        } else if (err.code === err.TIMEOUT) {
-          setErrorMsg(t('booking.location.geoTimeoutError'));
-        } else {
-          setErrorMsg(t('booking.location.geoUnsupportedError'));
+    void (async () => {
+      try {
+        const result = await getCurrentPositionReliable();
+        if (!result.ok) {
+          if (result.reason === 'denied') {
+            setErrorMsg(t('booking.location.geoDeniedError'));
+          } else if (result.reason === 'timeout') {
+            setErrorMsg(t('booking.location.geoTimeoutError'));
+          } else if (result.reason === 'insecure_context') {
+            setErrorMsg('Location only works on HTTPS or localhost. Please type your pickup address.');
+          } else {
+            setErrorMsg(t('booking.location.geoUnsupportedError'));
+          }
+          return;
         }
-      },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
-    );
+        await applyReverseGeocodedPoint(result.lat, result.lng);
+      } finally {
+        setLocatingCurrent(false);
+      }
+    })();
   };
 
   const handleUseCurrentLocationClick = () => {

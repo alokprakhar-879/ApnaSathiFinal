@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   ChevronRight,
   Languages,
+  Loader2,
   LocateFixed,
   MapPin,
   PhoneCall,
@@ -33,6 +34,7 @@ import {
 import { Button, NotEmergencyNoticeCard, Toast } from '../components/ui/index.js';
 import { useAccessibility } from '../context/AccessibilityContext.js';
 import { useAuth } from '../context/AuthContext.js';
+import { getCurrentPositionReliable } from '../hooks/getCurrentPositionReliable.js';
 
 export function LandingPage() {
   const { t, i18n } = useTranslation();
@@ -127,32 +129,38 @@ export function LandingPage() {
     setDestSuggestions(await searchPlaces(val));
   };
 
-  const handleUseGps = () => {
-    if (!navigator.geolocation) {
-      setErrorMsg(t('booking.location.geoUnsupportedError'));
-      return;
-    }
+  const handleUseGps = async () => {
     setLocating(true);
     setErrorMsg(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
-        void reverseGeocodeLocation(lat, lng)
-          .then((resolved) => {
-            const text = resolved?.text ?? `Pinned location (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-            const geohash = resolved?.geohash ?? encodeGeohash(lat, lng, 7);
-            setPickupQuery(text);
-            setPickupPoint({ text, lat, lng, geohash });
-            setPickupSuggestions([]);
-          })
-          .finally(() => setLocating(false));
-      },
-      () => {
-        setLocating(false);
-        setErrorMsg(t('booking.location.geoDeniedError'));
-      },
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
-    );
+    try {
+      const result = await getCurrentPositionReliable();
+      if (!result.ok) {
+        if (result.reason === 'denied') {
+          setErrorMsg(t('booking.location.geoDeniedError'));
+        } else if (result.reason === 'timeout') {
+          setErrorMsg(t('booking.location.geoTimeoutError'));
+        } else if (result.reason === 'insecure_context') {
+          setErrorMsg(
+            locale === 'hi'
+              ? 'लोकेशन केवल HTTPS या localhost पर काम करती है। कृपया पता लिखें।'
+              : 'Location only works on HTTPS or localhost. Please type your pickup address.',
+          );
+        } else {
+          setErrorMsg(t('booking.location.geoUnsupportedError'));
+        }
+        return;
+      }
+
+      const { lat, lng } = result;
+      const resolved = await reverseGeocodeLocation(lat, lng);
+      const text = resolved?.text ?? `Pinned location (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      const geohash = resolved?.geohash ?? encodeGeohash(lat, lng, 7);
+      setPickupQuery(text);
+      setPickupPoint({ text, lat, lng, geohash });
+      setPickupSuggestions([]);
+    } finally {
+      setLocating(false);
+    }
   };
 
   // Direct Uber-style booking right from the home page!
@@ -337,12 +345,24 @@ export function LandingPage() {
                     <button
                       type="button"
                       className="uber-input-gps-btn"
-                      aria-label={locale === 'hi' ? 'मेरा वर्तमान स्थान' : 'Use current location'}
+                      aria-label={
+                        locating
+                          ? locale === 'hi'
+                            ? 'लोकेशन खोजी जा रही है'
+                            : 'Finding your location'
+                          : locale === 'hi'
+                            ? 'मेरा वर्तमान स्थान'
+                            : 'Use current location'
+                      }
                       title={locale === 'hi' ? 'मेरा वर्तमान स्थान' : 'Use current location'}
-                      onClick={handleUseGps}
+                      onClick={() => void handleUseGps()}
                       disabled={locating}
                     >
-                      <LocateFixed size={20} aria-hidden="true" />
+                      {locating ? (
+                        <Loader2 size={20} className="saathi-spin" aria-hidden="true" />
+                      ) : (
+                        <LocateFixed size={20} aria-hidden="true" />
+                      )}
                     </button>
                     {pickupSuggestions.length > 0 ? (
                       <div className="uber-suggestions" role="listbox">

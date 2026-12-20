@@ -167,6 +167,54 @@ export class LocationServiceAdapter {
     const geohash = encodeGeohash(lat, lng, 7);
 
     if (!this.placeIndexName) {
+      // Try real reverse geocoding via OpenStreetMap Nominatim (no API key needed, cached 7 days)
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(String(lat))}&lon=${encodeURIComponent(String(lng))}&zoom=16&addressdetails=1`;
+          const resp = await fetch(url, {
+            headers: {
+              'User-Agent': 'SaathiApp/1.0 (elder companion platform)',
+              'Accept-Language': 'en',
+            },
+            signal: controller.signal,
+          });
+          if (resp.ok) {
+            const data = (await resp.json()) as {
+              display_name?: string;
+              address?: Record<string, string | undefined>;
+            };
+            const addr = data.address ?? {};
+            const shortParts = [
+              addr.road || addr.neighbourhood || addr.suburb || addr.hamlet,
+              addr.city_district || addr.town || addr.city || addr.county,
+              addr.state,
+            ].filter(Boolean);
+            const cleanText =
+              shortParts.length > 0
+                ? shortParts.join(', ')
+                : data.display_name?.split(',').slice(0, 3).join(',').trim();
+
+            if (cleanText) {
+              const osmResult: LocationSuggestion = {
+                text: cleanText,
+                lat,
+                lng,
+                geohash,
+                source: 'local_fallback',
+              };
+              await this.repo.setCachedLocation(cacheKey, osmResult, 7 * 24 * 60 * 60);
+              return osmResult;
+            }
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch {
+        // Fall through cleanly to local fallback below
+      }
+
       let nearest: (typeof PATNA_SAMPLE_PLACES)[number] = PATNA_SAMPLE_PLACES[0];
       let bestDist = Infinity;
       for (const p of PATNA_SAMPLE_PLACES) {

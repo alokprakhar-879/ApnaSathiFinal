@@ -2493,6 +2493,15 @@ html[data-high-contrast='true'] .compact-header {
   margin-bottom: 0.35rem;
 }
 
+.saathi-spin {
+  animation: saathiSpin 0.9s linear infinite;
+}
+
+@keyframes saathiSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* ==========================================================================
    Footer
    ========================================================================== */

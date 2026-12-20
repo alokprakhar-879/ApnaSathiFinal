@@ -60,11 +60,15 @@ export async function reverseGeocodeLocation(
   lat: number,
   lng: number,
 ): Promise<PlaceSuggestion | null> {
-  const res = await apiJson<{ location?: PlaceSuggestion }>('/location/reverse', {
-    method: 'POST',
-    body: JSON.stringify({ lat, lng }),
-  });
-  return res.ok ? (res.data.location ?? null) : null;
+  try {
+    const res = await apiJson<{ location?: PlaceSuggestion }>('/location/reverse', {
+      method: 'POST',
+      body: JSON.stringify({ lat, lng }),
+    });
+    return res.ok ? (res.data.location ?? null) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchPriceEstimate(payload: {
