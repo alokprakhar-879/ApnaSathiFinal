@@ -37,23 +37,83 @@ class LocalRateDb implements RateLimitDocClient {
     const existing = this.rows.get(pk);
     const vals = command.input.ExpressionAttributeValues ?? {};
     const cond = command.input.ConditionExpression ?? '';
-    const now = Number(vals[':now']);
-    const maxAttempts = Number(vals[':maxAttempts']);
-    if (cond.includes('attempts < :maxAttempts')) {
-      const cur = Number(existing?.attempts ?? 0);
-      if (cur >= maxAttempts) {
-        throw new ConditionalCheckFailedException({ message: 'limit', $metadata: {} });
+    const upd = command.input.UpdateExpression ?? '';
+    const now = Number(vals[':now'] ?? Math.floor(Date.now() / 1000));
+    const windowCutoff = Number(vals[':windowCutoff'] ?? 0);
+    const maxAttempts = Number(vals[':maxAttempts'] ?? 999999);
+    const lockedUntil =
+      typeof existing?.lockedUntilEpochSec === 'number' ? existing.lockedUntilEpochSec : null;
+    const windowStart =
+      typeof existing?.windowStartEpochSec === 'number' ? existing.windowStartEpochSec : null;
+    const attempts = Number(existing?.attempts ?? 0);
+
+    // Enforce active lock checks faithfully
+    if (cond.includes('lockedUntilEpochSec <= :now')) {
+      if (lockedUntil !== null && lockedUntil > now) {
+        throw new ConditionalCheckFailedException({ message: 'locked', $metadata: {} });
       }
-    } else if (cond.includes('windowStartEpochSec <= :windowCutoff')) {
-      throw new ConditionalCheckFailedException({ message: 'not expired', $metadata: {} });
     }
+
+    // Step 1: Increment within active window
+    if (cond.includes('attempts < :maxAttempts')) {
+      if (windowStart !== null && windowStart <= windowCutoff) {
+        throw new ConditionalCheckFailedException({ message: 'window expired', $metadata: {} });
+      }
+      if (existing && attempts >= maxAttempts) {
+        throw new ConditionalCheckFailedException({ message: 'limit reached', $metadata: {} });
+      }
+      const next: Record<string, unknown> = {
+        ...(existing ?? { pk }),
+        attempts: attempts + 1,
+        windowStartEpochSec: windowStart ?? now,
+        ttlEpochSec: vals[':ttl'],
+      };
+      this.rows.set(pk, next);
+      return { Attributes: next };
+    }
+
+    // Step 2: Reset expired window (previously threw unconditionally — caused permanent 429 on Render!)
+    if (cond.includes('windowStartEpochSec <= :windowCutoff')) {
+      if (windowStart === null || windowStart > windowCutoff) {
+        throw new ConditionalCheckFailedException({ message: 'not expired', $metadata: {} });
+      }
+      const next: Record<string, unknown> = {
+        pk,
+        attempts: Number(vals[':one'] ?? 1),
+        windowStartEpochSec: now,
+        ttlEpochSec: vals[':ttl'],
+      };
+      this.rows.set(pk, next);
+      return { Attributes: next };
+    }
+
+    // Step 3: Lock key when attempts >= maxAttempts within active window
+    if (upd.includes('lockedUntilEpochSec = :lockUntil')) {
+      if (!existing || attempts < maxAttempts || windowStart === null || windowStart <= windowCutoff) {
+        throw new ConditionalCheckFailedException({ message: 'cannot lock', $metadata: {} });
+      }
+      const next: Record<string, unknown> = {
+        ...existing,
+        lockedUntilEpochSec: vals[':lockUntil'],
+        ttlEpochSec: vals[':lockTtl'],
+      };
+      this.rows.set(pk, next);
+      return { Attributes: next };
+    }
+
+    // Step 4: resetKey()
+    if (upd.includes('REMOVE lockedUntilEpochSec')) {
+      const next: Record<string, unknown> = {
+        pk,
+        attempts: Number(vals[':zero'] ?? 0),
+        windowStartEpochSec: now,
+        ttlEpochSec: vals[':ttl'],
+      };
+      this.rows.set(pk, next);
+      return { Attributes: next };
+    }
+
     const next: Record<string, unknown> = existing ? { ...existing } : { pk };
-    if (command.input.UpdateExpression?.includes('if_not_exists(attempts')) {
-      next.attempts = Number(next.attempts ?? 0) + 1;
-      next.windowStartEpochSec = next.windowStartEpochSec ?? now;
-    } else if (command.input.UpdateExpression?.includes('lockedUntilEpochSec = :lockUntil')) {
-      next.lockedUntilEpochSec = vals[':lockUntil'];
-    }
     this.rows.set(pk, next);
     return { Attributes: next };
   }

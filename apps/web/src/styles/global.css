@@ -26,12 +26,20 @@ small,
 }
 
 h1,
-h2,
+h2 {
+  font-family: var(--font-serif);
+  color: var(--color-text);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  margin-top: 0;
+  font-weight: 600;
+}
+
 h3,
 h4 {
   color: var(--color-text);
-  line-height: 1.22;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
   margin-top: 0;
   font-weight: 700;
 }
@@ -373,8 +381,9 @@ html[data-high-contrast='true'] .compact-header {
   gap: 0.55rem;
   text-decoration: none;
   color: var(--color-primary);
+  font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.1;
   letter-spacing: -0.02em;
   min-height: 48px;
@@ -2101,6 +2110,387 @@ html[data-high-contrast='true'] .compact-header {
   background: var(--color-primary-soft);
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(11, 79, 68, 0.12);
+}
+
+/* ==========================================================================
+   Classical Editorial + Uber Web Style Home Layout
+   ========================================================================== */
+.uber-hero {
+  padding: 2.25rem 0 2.75rem;
+  background: var(--color-bg);
+}
+
+@media (min-width: 1024px) {
+  .uber-hero {
+    padding: 3.25rem 0 3.75rem;
+  }
+}
+
+.uber-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .uber-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.uber-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-amber);
+  font-weight: 700;
+  font-size: max(16px, 0.85rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+}
+
+.uber-hero__subtitle {
+  color: var(--color-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  max-width: 48ch;
+  margin-bottom: 1.5rem;
+}
+
+.uber-widget {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 1.4rem;
+  box-shadow: 0 12px 32px -16px rgba(23, 26, 24, 0.16);
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 600px) {
+  .uber-widget {
+    padding: 1.6rem;
+  }
+}
+
+.uber-audience-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-subtle);
+  width: fit-content;
+}
+
+.uber-audience-tab {
+  min-height: 40px;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: max(16px, 0.88rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.uber-audience-tab[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-xs);
+}
+
+.uber-service-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+@media (max-width: 480px) {
+  .uber-service-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.uber-service-chip {
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 0.15rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.uber-service-chip:hover {
+  border-color: var(--color-primary);
+}
+
+.uber-service-chip[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.uber-service-chip__name {
+  font-size: max(16px, 0.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.uber-service-chip__price {
+  font-size: max(16px, 0.86rem);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.uber-route-stack {
+  position: relative;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.uber-input-wrap {
+  position: relative;
+}
+
+.uber-input-field {
+  width: 100%;
+  min-height: 54px;
+  padding: 0.7rem 3.1rem 0.7rem 2.55rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.uber-input-field:focus {
+  outline: none;
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(11, 79, 68, 0.12);
+}
+
+.uber-input-dot {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  pointer-events: none;
+}
+
+.uber-input-dot--dest {
+  border-radius: 2px;
+  background: var(--color-amber);
+}
+
+.uber-input-gps-btn {
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.uber-input-gps-btn:hover {
+  background: var(--color-primary-soft);
+}
+
+.uber-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.uber-suggestion-btn {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-bg-subtle);
+  background: transparent;
+  padding: 0.7rem 0.95rem;
+  text-align: left;
+  font-family: inherit;
+  font-size: max(16px, 0.92rem);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.uber-suggestion-btn:last-child {
+  border-bottom: 0;
+}
+
+.uber-suggestion-btn:hover {
+  background: var(--color-primary-soft);
+}
+
+.uber-duration-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.uber-dur-pill {
+  min-height: 38px;
+  padding: 0.25rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: max(16px, 0.88rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.uber-dur-pill[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.uber-price-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.uber-helper-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  margin-top: 0.9rem;
+  font-size: max(16px, 0.92rem);
+}
+
+.uber-text-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.uber-text-link--emergency {
+  color: var(--color-error);
+}
+
+.uber-map-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: #E7EEE9;
+  min-height: 440px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+@media (max-width: 960px) {
+  .uber-map-card {
+    min-height: 300px;
+  }
+}
+
+.uber-map-floating-card {
+  position: relative;
+  z-index: 2;
+  margin: 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.classical-section {
+  padding: 2.75rem 0;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.classical-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+@media (max-width: 820px) {
+  .classical-pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.classical-pillar {
+  border-top: 2px solid var(--color-amber);
+  padding-top: 1rem;
+}
+
+.classical-pillar__num {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--color-amber);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.35rem;
 }
 
 /* ==========================================================================

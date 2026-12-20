@@ -198,7 +198,7 @@ export function createVolunteerHandler(deps: VolunteerHandlerDeps) {
       if (!volunteer) return respond(404, { errorCode: 'VOLUNTEER_NOT_FOUND' });
 
       const limit = await deps.rateLimiter.consumeAttempt(`vol:${volunteer.volunteerId}:loc`, {
-        maxAttempts: 40,
+        maxAttempts: 300,
         windowSeconds: 300,
         lockSeconds: 60,
       });

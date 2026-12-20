@@ -122,7 +122,7 @@ export function BookingStatusPage({ sharedMode = false }: { sharedMode?: boolean
 
   useEffect(() => {
     void loadAll();
-    const poll = window.setInterval(() => void loadAll(), 4000);
+    const poll = window.setInterval(() => void loadAll(), 8000);
     return () => window.clearInterval(poll);
   }, [loadAll]);
 

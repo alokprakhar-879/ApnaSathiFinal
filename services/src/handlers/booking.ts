@@ -156,11 +156,11 @@ export function createBookingHandler(deps: BookingDependencies) {
       });
 
     try {
-      // Rate limit every request
+      // Rate limit every request (sized for live location autocomplete + active polling)
       const rateLimit = await deps.rateLimiter.consumeAttempt(`ip:${ip}:booking_api`, {
-        maxAttempts: 60,
+        maxAttempts: 300,
         windowSeconds: 300,
-        lockSeconds: 300,
+        lockSeconds: 60,
       });
       if (!rateLimit.allowed) {
         return respond(

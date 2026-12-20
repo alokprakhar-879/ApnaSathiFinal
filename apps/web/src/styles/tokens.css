@@ -1,29 +1,29 @@
 :root {
-  /* Apno Saath — calm emerald-teal, warm cream, amber-gold & high-contrast palette */
-  --color-bg: #F6F2EA;
-  --color-bg-subtle: #EDE7DB;
+  /* Apno Saath — classical warm ivory, forest-emerald, charcoal & antique gold */
+  --color-bg: #FAF8F3;
+  --color-bg-subtle: #F1EDE4;
   --color-surface: #FFFFFF;
-  --color-surface-soft: #FBF9F5;
-  --color-text: #112420;
-  --color-text-muted: #4A5F59;
+  --color-surface-soft: #FCFAF6;
+  --color-text: #171A18;
+  --color-text-muted: #525B56;
 
-  /* Core brand colors matching reference UI */
+  /* Core brand colors */
   --color-primary: #0B4F44;
   --color-primary-deep: #073830;
   --color-primary-hover: #083C34;
-  --color-primary-soft: #E3F0EC;
+  --color-primary-soft: #E8F0ED;
   --color-primary-text: #FFFFFF;
 
-  --color-action: #C25900;
-  --color-action-hover: #9E4700;
+  --color-action: #0B4F44;
+  --color-action-hover: #073830;
   --color-action-text: #FFFFFF;
 
-  --color-amber: #F4B942;
-  --color-amber-hover: #E5A62B;
-  --color-amber-ink: #112420;
+  --color-amber: #C6922B;
+  --color-amber-hover: #AE7E21;
+  --color-amber-ink: #171A18;
 
-  --color-highlight: #FDF3DF;
-  --color-highlight-strong: #FBE4BD;
+  --color-highlight: #FBF4E4;
+  --color-highlight-strong: #F4E6C6;
 
   /* Soft pastel service tiles */
   --color-pastel-pink: #FDEAEA;
@@ -40,18 +40,19 @@
   --color-error-dark: #9B0000;
   --color-error-bg: #FDECEC;
 
-  --color-border: #D6DFDC;
-  --color-border-strong: #92A8A1;
+  --color-border: #DFDDD4;
+  --color-border-strong: #9DA49E;
   --color-focus: #0B4F44;
 
-  /* Typography */
+  /* Classical Typography Pairing */
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-sans: 'Atkinson Hyperlegible', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   --font-size-base: 18px;
   --font-size-min: 16px;
   --font-size-lg: 1.15rem;
-  --font-size-h1: clamp(1.9rem, 3.2vw, 2.75rem);
-  --font-size-h2: clamp(1.45rem, 2.2vw, 2rem);
-  --font-size-h3: 1.22rem;
+  --font-size-h1: clamp(2.1rem, 3.6vw, 3.15rem);
+  --font-size-h2: clamp(1.5rem, 2.3vw, 2.1rem);
+  --font-size-h3: 1.2rem;
   --line-height-base: 1.55;
 
   /* Spacing & Targets */
